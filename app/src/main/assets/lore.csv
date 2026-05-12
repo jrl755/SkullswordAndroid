@@ -1,0 +1,389 @@
+day_desc_list,time_list,person_desc_list,person_list,meeting_list,direction_list,geography_list,location_list,hard_material_list,soft_material_list,hard_item_list,soft_item_list,of_the_list,descriptor_list,proximity_list,placement_list,placement_list2,belief_list,geo_of_the_list,how_met_list,how_travel_list,how_tell_list,creature_descriptor_list,creature_type_list,creature_tail_list,dwelling_list,person_desc_list2,warning_list,geo_descriptor_list,of_item_list,of_list
+a warm,day,a bald,Academic,at a bar,north,abyss,Abattoir,adamantine,amber,adze,apron,abbey,death,within,can be found,can be found,it is said,north,are accosted by,journey,tells you,abandoned,aberration,aberration,dwells there,abandoned,warns,abandoned,abasement,abasement
+a breezy,night,a bawdy,Acolyte,in a tavern,south,archipelago,Abbey,agate,bark,aegis,armband,acolyte,blood,in,is hidden,is hidden,it is rumored,void,are addressed by,travel,reveals to you,abhorrent,Acolyte,absurdity,lives there,abhorrent,cautions,abhorrent,aberration,aberration
+a pleasant,morning,a blind,Adept,at an inn,east,badlands,Acropolis,aluminium,blood,amulet,backpack,abyss,cannibal,through,is found,was hidden,it is thought,tomb,are approached by,journey,whispers to you,abominable,Adept,abuse,guards that place,abominable,warns,abominable,absorption,absorption
+a hot,evening,a blustering,Adventurer,at a brothel,west,barrens,Altar,amethyst,bone,armament,bag,Adept,beast,over,lay,was lost,it is believed,vault,are confronted by,travel,discloses to you,accursed,Alchemist,affliction,haunts that place,accursed,informs,accursed,absurdity,absurdity
+a sweltering,afternoon,a boil covered,Alchemist,at a crossroads,northeast,bay,Amphitheater,basalt,briar,arm guards,basket,Adjudicator,doom,beyond,stands,lay,it is whispered,catacombs,are greeted by,hike,tells you a tale,adamant,ancient being,agony,makes its lair there,adamant,cautions,adamant,abuse,abuse
+a muggy,,a charismatic,Apprentice,at the marketplace,northwest,beach,Aqueduct,Blood,calico,armor,belt,Adventurer,abandoned,near,was built,rests,it is told,sepulcher,are hailed by,ride,declares to you,alluring,arachnid,air,dwells nearby,alluring,advises,alluring,affliction,affliction
+a cold,,a charming,Archer,at a roadside inn,southeast,bluffs,Arch,bone,clay,arrows,blanket,Alchemist,abhorrent,across,,,it is reputed,pit,are flagged down by,walk,explains to you,amazing,Archer,amnesia,slays all who dare approach,amazing,warns,amazing,aging,aging
+a chilly,,a chatty,Aspirant,along the road,southwest,bog,Archway,brass,cloth,Axe,blouse,alien mind,abominable,,,,it is alleged,gods,are stopped by,,informs you,ancient,Aspirant,amputation,enslaves all who come near,ancient,tells,ancient,agony,agony
+a raw,,a cheerful,Assassin,at a bridge,,canyon,Arena,bronze,copper,baton,book,Ape,absurd,,,,rumors say,idol,bump into,,recites a tale to you,appalling,Assassin,animosity,devours all who come near,appalling,alerts,apocalyptic,air,air
+a frigid,,a churlish,Astrologer,near a village,,cape,Asylum,cast iron,cork,battle-axe,boots,Apprentice,abyssal,,,,legends hold,south,chance upon,,recounts to you an ancient legend,astonishing,Astrologer,antagonism,dismembers all who come near,astonishing,counsels,appalling,amnesia,amnesia
+a cool,,a clumsy,Bandit,in a village,,chasm,Beacon,ceramic,cotton,battle-blade,breeches,Archer,accursed,,,,legends tell,east,come across,,recounts an ancient legend,awesome,Astronomer,atrocity,corrupts all who come near,auspicious,admonishes,arcane,amputation,amputation
+a rainy,,a confused,Barbarian,in a bathhouse,,city,Belfry,chitin,damnation,battle-harness,candle,Aspirant,adamant,,,,,west,come upon,,tells you a forgotten tale,baleful,automaton,bane,tortures all who go there,awesome,,astonishing,anger,anger
+a snowy,,a cordial,Bard,bathing in a stream,,cliffs,boneyard,chromium,death,beads,cap,Assassin,adorned,,,,,widow,cross paths with,,tells you a curious tale,baneful,Bandit,barbarity,is to be found there,baleful,,auspicious,animosity,animosity
+a foggy,,a cowardly,Beggar,resting by a well,,coast,Bridge,cobalt,doom,bell,cape,Astrologer,alluring,,,,,barbarian,encounter,,tells you an intriguing tale,barbed,banshee,binding,stands guard there,barbaric,,awe-inspiring,annihilation,annihilation
+a misty,,a creepy,Berserker,tied to a tree,,crags,Brothel,cold iron,earthen,belt,chair,Astronomer,amazing,,,,,sky,happen upon,,tells you an interesting tale,beastly,Bard,blight,lurks there,beastly,,awesome,annihilation,antagonism
+a damp,,a crippled,Blacksmith,bound by bandits and left to die,,crater,Burial Chamber,copper,emerald,blade,cincture,Bandit,ancient,,,,,underworld,have a chance encounter with,,spins for you an interesting yarn,bedeviled,beast,blinding,stalks that place,bedeviled,,awful,antagonism,atrocity
+an oppressive,,a curious,Blackguard,camping by the road,,creek,Burial Mound,coral,fiber,bludgeon,cloak,barbarian,anomalous,,,,,heavens,have a chance meeting with,,weaves for you a tale,befouled,beetle,insanity,prowls that site,befouled,,baleful,atrocity,bane
+a sultry,,a cursed,Blademaster,at a roadside shrine,,crevice,Burrow,crystal,fire,bone-hacker,cloth,Bard,apocalyptic,,,,,mage,meet,,spins you a yarn,bejeweled,behemoth,boils,annihilates all who go there,beneficial,,baneful,bane,barbarity
+a cloudy,,a dandyish,Boatman,in a curious shop,,delta,Cairn,damnation,flame,bone-saw,coat,bear,appalling,,,,,bear,meet,,tells you a rumor,bewitched,blood drinker,bones,slaughters all who go there,bewitched,,beastly,barbarity,beguiling
+a humid,,a dashing,Bravo,at a festival,,desert,Castle,death,flesh,bong,codpiece,beast,arcane,,,,,serpent,run across,,,bitter,bone beast,calamity,makes its abode there,bitter,,bedeviled,beguiling,binding
+a frosty,,a dastardly,Brigand,in a flophouse,,dunes,Catacombs,diamond,fleshy,book,costume,befouled,astonishing,,,,,dragon,run into,,,bizarre,bone collector,cannibalism,lies in wait there,blackened,,befouled,binding,blasting
+a brisk,,a daydreaming,Burglar,at a fork in the road,,escarpment,Cathedral,Doom,fog,boots,cuffs,Beggar,auspicious,,,,,snake,strike up a conversation with,,,blackened,bone grinder,castration,attacks any that approach,blasted,,bejeweled,blasting,blindness
+a wintry,,a destitute,Cabalist,beside a small stream,,estuary,Cave,ebony,fur,bottle,cushion,blizzard,awesome,,,,,spider,,,,blasted,bone render,consuming,feasts upon those that dare go near that place,bleak,,beneficial,blessings,blood
+a overcast,,a diplomatic,Canon,at a river crossing,,fen,caves,emerald,fury,bow,disguise,bluff,awful,,,,,wolf,,,,bleak,bone thief,contagion,awaits the unwary in that place,bleeding,,bewitched,blight,bloodshed
+a drizzly,,a dirty,Champion,in a forest clearing,,fields,Cavern,fire,glacier,bowl,doublet,Boatman,baleful,,,,,caves,,,,bleeding,brain,contamination,kills any that come near,bleeding,,bitter,blinding,boils
+a steamy,,a diseased,Charioteer,near a ruined tower,,fissure,Cemetery,flame,grass,box,dress,bog,baneful,,,,,tower,,,,blighted,brain eater,corpses,inhabits that place,blessed,,blackened,blindness,bones
+a fair,,a disfigured,Conjurer,at an ancient bridge,,forest,cesspit,flesh,goatskin,bracelet,eye-patch,brain,barbaric,,,,,iron tower,,,,blinding,brain thief,corrosion,,blighted,,blasted,bliss,brutality
+a fine,,a down on their luck,Criminal,lying in a gutter,,glacier,cesspool,flint,gold,bracers,footwear,Bravo,beastly,,,,,moon,,,,blistering,brain wrecker,corruption,,blistering,,bleak,blood,burning
+a dreary,,a downtrodden,Curate,near an ancient shrine,,glade,chambers,fury,golden,brazier,garments,Burglar,bedeviled,,,,,sun,,,,bloodthirsty,brotherhood,cruelty,,bloodthirsty,,bleeding,bloodshed,butchery
+a dismal,,a drunken,Cutpurse,along the road,,gorge,Chapel,glacier,gossamer,breastplate,girdle,Cabalist,befouled,,,,,skull,,,,bloody,brute,damnation,,bloody,,blessed,boils,calamity
+a bone chilling,,a dusky,Cutthroat,on the trail,,grasslands,Charnel House,glass,hair,broadax,gloves,Canon,bejeweled,,,,,eye,,,,boiling,Burglar,darkness,,boiling,,blighted,bones,cannibalism
+a bitter,,a dying,Deserter,sitting under a tree,,grotto,Chateau,gold,hate,broadsword,gown,caverns,beneficial,,,,,wizard,,,,broken,butcher,death,,broken,,blistering,boons,carnage
+a mild,,a fat,Disciple,resting on a rock,,grove,Church,golden,hell,bucket,guise,caves,bewitched,,,,,sorcerer,,,,buried,Cabalist,debasement,,brutal,,bloodthirsty,brutality,castration
+a spring,,a flamboyant,Diviner,sitting beside the road,,gulf,churchyard,granite,hide,buckler,hairpiece,Champion,bitter,,,,,witch,,,,burning,cannibal,debauchery,,buried,,bloody,burning,catastrophe
+a summer,,a flatulent,Dominatrix,lying in the road,,harbor,Citadel,hate,horror,cage,handbag,chasm,blackened,,,,,warlock,,,,calamitous,centipede,decay,,burning,,blustery,butchery,certainty
+an autumn,,a foppish,Drifter,lying beside the road,,heath,Cloister,hell,ice,cane,harness,church,blasted,,,,,warrior,,,,capricious,cephalopod,defilement,,calamitous,,boiling,calamity,clairvoyance
+a winter,,a foreign,Druid,hiding in the bushes,,highlands,Coliseum,horror,iron,canteen,hat,clans,bleak,,,,,thief,,,,castrating,Champion,delirium,,castrating,,bone chilling,calm,commanding
+a stormy,,a forgetful,Drunk,wandering about aimlessly,,hills,Column,ice,lava,carafe,haversack,cloister,bleeding,,,,,rogue,,,,chaotic,Chaos Acolyte,delusion,,clawing,,broken,cannibalism,consuming
+a gusty,,a friendly,Enchanter,loitering about,,hinterlands,Convent,iron,lead,cask,headband,Conjurer,blessed,,,,,demon,,,,chattering,Chaos Beast,dementia,,contaminated,,brutal,carnage,contagion
+a blustery,,a frightened,Enchantress,in a whorehouse,,ice fields,Crypt,jade,leaf,casket,hood,cosmos,blighted,,,,,horde,,,,clawing,Chaos Champion,depression,,contemptible,,burning,castration,contamination
+an ill-omened,,a frightful,Entertainer,in a den of iniquity,,islands,Den,lava,leather,cat-o’-nine-tails,hose,crags,blinding,,,,,caverns,,,,contaminated,Chaos Lord,derangement,,corroded,,calamitous,catastrophe,corpses
+a gloomy,,a gaunt,Escaped Criminal,sitting on a log,,jungle,Dome,lead,magma,cauldron,incense,crucifiers,blistering,,,,,damned,,,,contemptible,Chaos Priest,desecration,,cracked,,cold,certainty,corrosion
+a wet,,a glassy eyed,Escaped Slave,on a busy street,,lagoon,Donjon,Lithium,mist,censer,jacket,crypt,bloodcurdling,,,,,unclean,,,,corroded,Chaos Sorcerer,despair,,crawling,,colossal,clairvoyance,corruption
+a windy,,a glowering,Evoker,on a lonely street,,lake,Dungeon,magma,moon,chainmail,kilt,cult,bloodthirsty,,,,,devil,,,,corrupt,Chaos Warrior,deviation,,crimson,,contaminated,climbing,cremation
+a bleak,,a glum,Executioner,in a dark alley,,marsh,Fane,magnesium,paper,chains,knapsack,Curate,bloody,,,,,lord,,,,corrupted,Cleric,devouring,,crude,,contemptible,cloaking,cruelty
+a frozen,,a graceful,Explorer,on a desolate moor,,marshland,Font,metal,pain,chair,loincloth,Cutpurse,boiling,,,,,king,,,,corrupting,colossus,disease,,cruel,,corroded,commanding,crushing
+a balmy,,a grey haired,Fisherman,at a rundown inn,,meadows,Forge,meteoric iron,parchment,chalice,mantle,Cutthroat,bone chilling,,,,,princess,,,,cosmic,Conjurer,disgust,,cursed,,corrupt,consuming,cyclones
+a bracing,,a grieving,Footpad,in a lonely graveyard,,mesa,Fort,mithril,rainbow,chariot,map,cyclone,bone melting,,,,,king,,,,cracked,construct,dismemberment,,dark,,corrupted,contagion,damnation
+,,a grim,Fortune-Hunter,in a crowded market,,mire,Fortress,moon,reed,charm,mask,damned,bone grinding,,,,,witch,,,,crawling,corpse eater,distortion,,darkened,,cosmic,contamination,darkness
+,,a grumpy,Fortuneteller,in a seedy tavern,,moor,Foundry,nickel,rubber,chest,mattress,darkness,broken,,,,,doom bringer,,,,crazed,corpse keeper,doom,,deathly,,cracked,corpses,death
+,,a haggard,Gambler,in a rundown inn,,moraine,Fountain,nightmare,ruby,chisel,oil,death dealer,brutal,,,,,stars,,,,crazed,coven,dreaming,,decaying,,creepy,corrosion,debasement
+,,a hairless,Gladiator,along a rutted road,,morass,funerary grounds,oak,sapphire,cistern,ointment,demon,buried,,,,,caves,,,,creeping,cult,dreams,,decent,,crimson,corruption,debauchery
+,,a hairy,Grave robber,in a busy inn,,mountains,Gardens,obsidian,satin,choker,pack,depths,burning,,,,,lich,,,,crimson,cultist,earth,,decrepit,,cruel,cremation,decay
+,,a handsome,Guard,in a busy tavern,,oasis,Geyser,onyx,shadow,claymore,pantaloons,desert,calamitous,,,,,master,,,,crippling,Curate,ecstasy,,defiled,,crumbling,cruelty,decimation
+,,a harsh,Guttersnipe,in a lonely inn,,ocean,Graveyard,opal,sheepskin,cleaver,pants,despot,castrating,,,,,plague bringer,,,,cruel,curse weaver,emasculation,,degenerate,,cryptic,crushing,defilement
+,,a hateful,Gypsy,on a lonely hilltop,,outback,Grotto,pain,silk,clock,pillow,devils,chattering,,,,,death dealer,,,,cryptic,defiler,entanglement,,delightful,,cursed,curing,degradation
+,,a haughty,Hag,on a lonely moor,,pastures,Guardhouse,palladium,silver,club,pocketbook,dictator,chromatic,,,,,crone,,,,cursed,demon,eternity,,demoniac,,dark,damnation,delirium
+,,a helpful,Healer,in a bustling inn,,peaks,hamlet,pearl,skin,coat,pouch,Disciple,clandestine,,,,,traveller,,,,cycloptic,despoiler,evil,,demonic,,darkened,darkness,delusion
+,,a humble,Herbalist,in a burnt out village,,plains,Hole,pewter,skull,codpiece,purse,Diviner,clawing,,,,,hero,,,,damned,devil,exploitation,,depraved,,daunting,death,dementia
+,,a hungry,Hero,in a park,,plateau,Hostel,platinum,smoke,coffin,rag,doom bringer,colossal,,,,,lost,,,,dark,Disciple,exultation,,destructive,,deadly,debasement,depravity
+,,a kindly,High Priest,near the docks,,pools,Hospital,plutonium,soul,crate,raiment,doomed,contaminated,,,,,minstrel,,,,darkened,Diviner,falsification,,devouring,,deathly,debauchery,depression
+,,a lascivious,Highwayman,in a rundown part of town,,prairie,hot springs,porcelain,spider silk,crossbow,ribbon,dragon,contemptible,,,,,gambler,,,,daunting,dragon,fanaticism,,dire,,decaying,decay,derangement
+,,a lean,Hobo,in a wealthy part of town,,precipices,House,quartz,star,crowbar,robe,Drifter,corroded,,,,,planets,,,,deathly,Druid,fear,,dirty,,deceiving,decency,desecration
+,,a leering,Holy man,In the red light district,,quagmire,Hovel,rage,stone,crown,rope,Drunk,corrupt,,,,,night sky,,,,decaying,effigy,fetishes,,disgusting,,decrepit,decimation,despair
+,,a lice infested,Hunter,in the temple district,,ravine,Hut,ruby,studded,cube,sack,Enchanter,corrupted,,,,,wasteland,,,,decrepit,elder,fire,,dreaded,,defiled,defense,destruction
+,,a licentious,Huntsman,in the warehouse district,,ridges,Inn,rune,sun,cudgel,saddle,entertainer,cosmic,,,,,Adventurer,,,,defiled,elder force,flesh eating,,dreadful,,degenerate,defilement,deviation
+,,a lonely,Hypnotist,in the thieves quarter,,rift,Jail,sapphire,terror,cup,saddlebags,Evoker,cracked,,,,,Explorer,,,,defiling,elemental,foolishness,,eerie,,delightful,degradation,devouring
+,,a lusty,Initiate,in the merchants quarter,,river,Keep,silver,torment,curio,sash,Executioner,crawling,,,,,Gambler,,,,degenerate,elemental force,foul deeds,,emasculating,,demoniac,delirium,disaster
+,,a maimed,Jongleur,in the trade district,,savannah,Labyrinth,skull,torture,cutlass,satchel,Explorer,creepy,,,,,Fortune-Hunter,,,,demonic,Enchanter,foulness,,enchanted,,depraved,delusion,disease
+,,a mature,Juggler,on an overgrown path,,scrublands,Lighthouse,soul,twill,dagger,scabbard,eye,crimson,,,,,Mercenary,,,,depraved,Enchantress,gelding,,enchanting,,desolate,dementia,disgust
+,,a middle aged,Knight,at a gladiator fight,,sea,Lodge,star,vapor,decanter,scarf,eyes,crude,,,,,mermaid,,,,deranged,Evoker,hallucination,,endless,,destructive,depression,dishonor
+,,a modest,Laborer,at a wrestling match,,shores,Madhouse,star-metal,vine,dirk,shawl,fang,cruel,,,,,Pirate,,,,destructive,Executioner,harm,,enshrouded,,devouring,derangement,dismemberment
+,,a moody,Lackey,in a gambling den,,steppes,Manor,steel,wax,disk,sheath,fen,crumbling,,,,,Traveler,,,,devouring,eye,hatred,,ensorcelled,,dire,desecration,distortion
+,,a morose,Leper,in a drinking den,,stream,Manse,steel,woolen,doorway,shirt,fields,cryptic,,,,,Wanderer,,,,dire,eye collector,hellfire,,erupting,,dirty,despair,doom
+,,a mumbling,Lord,in a drug den,,swamp,Mansion,stone,,drum,shoes,flesh,cursed,,,,,Hero,,,,dirty,eye eater,horror,,etched,,disgusting,destruction,dread
+,,a mysterious,Magician,at a chariot race,,swamplands,Mausoleum,strontium,,drums,skirt,Footpad,dark,,,,,Pilgrim,,,,disgusting,eye thief,horrors,,eternal,,disintegrating,deviation,dreaming
+,,a nervous,Magus,in a filthy jail cell,,thicket,Maze,studded,,earring,soap,forgotten,darkened,,,,,Traveler,,,,doomed,fiend,howling,,evil,,dismal,devouring,dreams
+,,a nondescript,Maiden,in a taproom,,tundra,Menagerie,sun,,falchion,socks,Fortune-Hunter,daunting,,,,,Warrior,,,,dreaded,flagellant,hunting,,fabulous,,disquieting,dishonor,dusk
+,,a one-armed,Marauder,in an alehouse,,village,Mines,terror,,fetters,straps,Fortuneteller,deadly,,,,,Soldier,,,,dreadful,flayer,hysteria,,ferocious,,disturbing,disease,ecstasy
+,,a one-eyed,Mercenary,near a temple,,wasteland,Monastery,tin,,figurine,tome,foul,deathly,,,,,Gladiator,,,,eerie,flesh eater,ice,,fiendish,,doomed,disgust,emasculation
+,,a one-legged,Minstrel,in the middle of nowhere,,wastelands,Monolith,titanium,,flail,towel,four winds,decaying,,,,,Assassin,,,,emasculating,flesh feaster,ill-omen,,fiery,,doomful,dismemberment,enchantment
+,,a pale,Muleskinner,along a lonely road,,wilderness,Monument,tungsten,,flask,trousers,frog,deceiving,,,,,Thief,,,,enchanted,flesh fiend,illness,,flaming,,dreaded,distortion,entanglement
+,,a pallid,Musician,near the edge of the wastelands,,wilds,Mound,topaz,,flute,tube,future,deceitful,,,,,Bandit,,,,enchanting,flash flayer,illusions,,flesh eating,,dreadful,doom,eradication
+,,a pernicious,Mystic,near the edge of a dark forest,,woodlands,museum,torment,,fork,tunic,gambler,decent,,,,,Burglar,,,,enshrouded,flesh render,impurity,,forgotten,,dreary,dread,eternity
+,,a perverted,Necromancer,in a den of ill-repute,,woods,necropolis,torture,,gateway,undergarment,giant,decrepit,,,,,Highwayman,,,,ensorcelled,flesh taker,inebriation,,foul,,eerie,dreaming,evil
+,,a pious,Neophyte,in a gambling hall,,,Obelisk,turquoise,,gauntlets,unguent,Gladiator,defiled,,,,,Scoundrel,,,,erupting,fleshmaster,infection,,frightful,,emasculating,dreams,excrement
+,,a plump,Noble,in a well kept inn,,,Observatory,uranium,,girdle,vestments,gods,degenerate,,,,,Thug,,,,eternal,Fortuneteller,infestation,,frigid,,enchanted,dusk,exploitation
+,,a pox-ridden,Nomad,at a seedy inn,,,ossuary,vanadium,,gladius,wallet,grasslands,delightful,,,,,Executioner,,,,evil,freak,inhumanity,,frozen,,enchanting,earth,extermination
+,,a ragged,Novice,on a forgotten trail,,,Pagoda,wooden,,glaive,washcloth,Grave robber,demoniac,,,,,Stranger,,,,eyeless,frog,injustice,,ghastly,,endless,ecstasy,extinction
+,,a raving,Occultist,beside a babbling brook,,,Palace,zinc,,gloves,whip,Guard,demonic,,,,,Drifter,,,,fabulous,fungi,irrationality,,ghostly,,enormous,emasculation,exultation
+,,a restless,Oracle,by an ancient well,,,Pillar,zirconium,,goblet,wig,Guardian,depraved,,,,,Hobo,,,,fearsome,fungus man,lava,,ghoulish,,enshrouded,enchantment,falsification
+,,a retiring,Outlaw,by a sluggish river,,,pit,,,gorget,wrap,Gypsy,destructive,,,,,Wayfarer,,,,fiendish,ghost,lechery,,gigantic,,ensorcelled,enlightenment,fanaticism
+,,a roaming,Paladin,in the marketplace,,,Pits,,,great-axe,wristband,Hag,detestable,,,,,Drifter,,,,fiery,ghoul,lesions,,glacial,,erupting,entanglement,fangs
+,,a rude,Pathfinder,at a seasonal fair,,,Pool,,,great-sword,,hands,devouring,,,,,Vagabond,,,,filthy,giant,lies,,gleaming,,eternal,eradication,fear
+,,a rugged,Patriarch,at a merchant’s stall,,,pools,,,greaves,,harbinger,dire,,,,,Nomad,,,,flaming,gimp,loathing,,glowing,,evil,eternity,ferocity
+,,a sallow,Peasant,in the town square,,,Prison,,,grimoire,,Healer,dirty,,,,,Gypsy,,,,flesh eating,Gladiator,lunacy,,good-omened,,execrable,evil,fire
+,,a scarred,Pedlar,near a ruined temple,,,pyramid,,,grinder,,heavens,disgusting,,,,,Astronomer,,,,flesh melting,golem,madness,,greasy,,expanding,excrement,flagellation
+,,a secretive,Pickpocket,along the path,,,quarry,,,halberd,,Herbalist,disintegrating,,,,,Astrologer,,,,forbidding,graven image,magma,,grim,,fabulous,exploitation,flesh eating
+,,a shady,Pilgrim,along the trail,,,Reliquary,,,hammer,,High Priest,dismal,,,,,Ape,,,,forgotten,Guardian,malfeasance,,grisly,,fateful,extermination,flesh rending
+,,a shaky,Pimp,at a wayside inn,,,Reservoir,,,harness,,Highwayman,disquieting,,,,,Fortuneteller,,,,foul,Hag,malice,,gruesome,,fearsome,extinction,fog
+,,a shifty,Pirate,at a dilapidated inn,,,Roadhouse,,,harp,,Hobo,disturbing,,,,,Soothsayer,,,,frenzied,hell beast,miasma,,haunted,,fiendish,exultation,foolishness
+,,a singing,Poet,in the slums,,,Ruins,,,hatchet,,horde,doomed,,,,,Stargazer,,,,frightful,hell priest,misdeeds,,heinous,,fiery,falsification,foul deeds
+,,a sinister,Poisoner,in a run-down neighborhood,,,Sanctuary,,,hauberk,,Hunter,doomful,,,,,Oracle,,,,frigid,hellion,misery,,hellish,,flaming,fanaticism,foulness
+,,a skinny,Porter,near a rushing river,,,Sanctum,,,heirloom,,Huntsman,dreaded,,,,,Conjurer,,,,frozen,hermit,mists,,helpful,,flesh eating,fangs,frost
+,,a sleazy,Prestidigitator,by a swiftly flowing stream,,,Sepulcher,,,helm,,Hypnotist,dreadful,,,,,Diviner,,,,gargantuan,High Priest,mystery,,hidden,,flesh melting,fear,gelding
+,,a slovenly,Priest,on a disused road,,,sewers,,,helmet,,Initiate,dripping,,,,,Enchanter,,,,ghastly,Highwayman,nightmares,,hideous,,fluctuating,ferocity,gloom
+,,a smelly,Priestess,on an overgrown footpath,,,Shanty,,,hook,,inquisitor,dull,,,,,Magician,,,,ghostly,horror,noxiousness,,horrible,,foggy,fire,grasping
+,,a smiling,Prince,on the road,,,Shrine,,,horn,,Jongleur,dusty,,,,,Necromancer,,,,ghoulish,humanoid,offense,,horrid,,forbidden,flagellation,grinding
+,,a sociable,Princess,lurking by the road,,,Sinkhole,,,hose,,Juggler,eerie,,,,,Occultist,,,,gibbering,hunter,opposition,,howling,,forbidding,flesh eating,growth
+,,a starving,Prostitute,,,,Slaughterhouse,,,idol,,jungle,emasculating,,,,,Seer,,,,gigantic,huntsman,ordeals,,huge,,foreboding,flesh rending,hallucination
+,,a sturdy,Rake,,,,Spire,,,jar,,king,enameled,,,,,Soothsayer,,,,glacial,hydra,pain,,icy,,forgotten,flying,hands
+,,a stuttering,Ranger,,,,Spring,,,javelin,,Knight,enchanted,,,,,Thaumaturge,,,,gleaming,Hypnotist,pestilence,,ill-omened,,forlorn,foolishness,harm
+,,a sullen,Ratcatcher,,,,springhouse,,,jug,,Laborer,enchanting,,,,,Witch,,,,glistening,idol,phantasms,,illusory,,foul,foul deeds,hate
+,,a swarthy,Reaver,,,,Stockade,,,kettle,,lake,endless,,,,,Magus,,,,glowing,image,plague,,imaginary,,frightening,foulness,hatred
+,,a taciturn,Rogue,,,,Stronghold,,,kiln,,leech,enigmatic,,,,,Shaman,,,,greasy,imp,poison,,immortal,,frightful,frost,healing
+,,a tattooed,Scoundrel,,,,Tabernacle,,,knife,,lich,enormous,,,,,Sorcerer,,,,grim,impaler,poisoning,,immovable,,frigid,gelding,hellfire
+,,A toothless,Scout,,,,Tavern,,,kris,,lost,enshrouded,,,,,Warlock,,,,grisly,incision master,pollution,,implacable,,frozen,gloom,horror
+,,a traveling,Scribe,,,,Theater,,,ladle,,mage,ensorcelled,,,,,Wizard,,,,gruesome,Initiate,putrescence,,incredible,,ghastly,grasping,horrors
+,,a twitching,Seer,,,,Tomb,,,lamp,,Magician,erratic,,,,,Acolyte,,,,harrowing,insect,vile rapture,,inexorable,,ghostly,grinding,howling
+,,a vulgar,Sex Magician,,,,Tower,,,lance,,Magus,erupting,,,,,Adept,,,,haunted,jailer,unreality,,infested,,ghoulish,growth,humiliation
+,,a wandering,Shaman,,,,treasure house,,,lantern,,Maiden,esoteric,,,,,Priest,,,,heinous,Jongleur,rottenness,,inviolate,,gigantic,hallucination,hunting
+,,a wayfaring,Singer,,,,Tunnels,,,lens,,marsh,etched,,,,,Curate,,,,hellish,Knight,rotting,,lethal,,glacial,hands,hysteria
+,,a weary,Slave Lord,,,,Turret,,,libram,,master,etched,,,,,Patriarch,,,,hidden,leech,rotting flesh,,living,,gleaming,happiness,ice
+,,a well heeled,Slaver,,,,Vault,,,locket,,Maw,eternal,,,,,High Priest,,,,hideous,leviathan,savagery,,loathsome,,glistening,harm,ill-omen
+,,a well traveled,Slayer,,,,Viaduct,,,long-sword,,maw,evil,,,,,Aspirant,,,,horrible,lich,searching,,lost,,glittering,hate,illness
+,,a well-dressed,Soldier,,,,Villa,,,looking glass,,meadows,execrable,,,,,Initiate,,,,horrid,limb breaker,seeing,,lost,,gloomy,hatred,illusions
+,,a well-spoken,Soothsayer,,,,village,,,lute,,Mercenary,expanding,,,,,Veteran,,,,howling,limb stealer,seeking,,lucky,,glowing,healing,immorality
+,,a white haired,Sorcerer,,,,Volcano,,,mace,,mermaid,fabulous,,,,,Swordsman,,,,huge,lizard,shadows,,lurid,,good-omened,health,immortality
+,,a wild-eyed,Sorceress,,,,Watchtower,,,machine,,mind,fanged,,,,,Champion,,,,icy,Lord,sickness,,lusty,,grim,hellfire,impunity
+,,a wily,Spellbinder,,,,Well,,,mail,,minstrel,fateful,,,,,Swashbuckler,,,,ill-fated,Magician,sin,,macabre,,grisly,heroism,impurity
+,,a wistful,Stargazer,,,,Wellspring,,,mail coat,,Minstrel,fearsome,,,,,Lord,,,,ill-omened,Magus,skulking,,magical,,groaning,hiding,incineration
+,,a worried,Stranger,,,,Whorehouse,,,manacles,,mire,ferocious,,,,,Paladin,,,,illusory,mangler,skulls,,malefic,,grotesque,honesty,inebriation
+,,a wrinkled,Strumpet,,,,Zoo,,,mandolin,,mistress,fiendish,,,,,Scout,,,,imaginary,mauler,slaying,,malignant,,gruesome,honor,infection
+,,a young,Student,,,,,,,mattock,,moon,fiery,,,,,Tracker,,,,immortal,maw,slaying,,marvelous,,harrowing,horror,infestation
+,,a youthful,Surgeon,,,,,,,maul,,moor,filthy,,,,,Ranger,,,,immovable,messiah,sleeping,,massive,,hateful,horrors,inhumanity
+,,an abrasive,Swashbuckler,,,,,,,morningstar,,morass,flaming,,,,,Pathfinder,,,,implacable,mind eater,smoke,,masterful,,haunted,howling,injustice
+,,an affable,Swindler,,,,,,,mug,,mountains,flesh consuming,,,,,Knight,,,,incredible,mind thief,sorrow,,mighty,,heinous,humiliation,insanity
+,,an aging,Swordsman,,,,,,,necklace,,mouths,flesh eating,,,,,Prestidigitator,,,,inexorable,mind wrecker,stalking,,mildewed,,hellish,hunting,invisibility
+,,an albino,Thaumaturge,,,,,,,needle,,Musician,flesh melting,,,,,Evoker,,,,infested,Minstrel,stars,,mindful,,hidden,hysteria,invulnerability
+,,an aloof,Theurgist,,,,,,,orb,,Mystic,fluctuating,,,,,Theurgist,,,,insane,monk,stupidity,,miraculous,,hideous,ice,irrationality
+,,an amiable,Thief,,,,,,,oven,,Necromancer,forbidden,,,,,Trickster,,,,intractable,monster,suffering,,mischievous,,horrible,ill-omen,lechery
+,,an ancient,Thug,,,,,,,pen,,Noble,forbidding,,,,,Cabalist,,,,inviolate,monstrosity,tears,,monstrous,,horrid,illness,lesions
+,,an angry,Tracker,,,,,,,pendant,,Nomad,foreboding,,,,,Spellbinder,,,,invisible,mouth,terror,,murderous,,howling,illusions,levitation
+,,an arrogant,Tradesman,,,,,,,phial,,north,forgotten,,,,,Footpad,,,,irrational,mushroom beast,terrors,,mysterious,,huge,immorality,lies
+,,an elderly,Trapper,,,,,,,pick,,Novice,forlorn,,,,,Rogue,,,,lethal,mushroom man,the damned,,nauseating,,icy,immortality,liquification
+,,an enraged,Traveler,,,,,,,pickaxe,,obscene,foul,,,,,Cutpurse,,,,living,Musician,the dead,,nefarious,,ill-fated,impunity,loathing
+,,an evil,Trickster,,,,,,,pike,,Occultist,frightful,,,,,Bravo,,,,loathsome,mutant,the doomed,,obliterated,,ill-omened,impurity,longevity
+,,an inebriated,Trollop,,,,,,,pipe,,ocean,frightening,,,,,Cutthroat,,,,lost,mutilator,the eyes,,odious,,illusory,incineration,luminescence
+,,an insane,Troubadour,,,,,,,pipes,,octopus,frigid,,,,,Novice,,,,lucky,Mystic,the four winds,,pernicious,,imaginary,inebriation,lunacy
+,,an obese,Troublemaker,,,,,,,pipette,,oppressor,frozen,,,,,Disciple,,,,lurid,Necromancer,the unclean,,perverted,,immense,infection,lust
+,,an ominous,Undertaker,,,,,,,pole-axe,,outlander,ghastly,,,,,Bard,,,,macabre,Neophyte,the undead,,pestilential,,immortal,infestation,madness
+,,an overbearing,Vagabond,,,,,,,poniard,,Outlaw,ghostly,,,,,Minstrel,,,,mad,night beast,the unholy,,phantasmal,,immovable,inhumanity,magma
+,,an unassuming,Vagrant,,,,,,,portal,,Paladin,ghoulish,,,,,Poet,,,,magical,night haunter,time,,pleasing,,implacable,injustice,maiming
+,,an unkempt,Veteran,,,,,,,probe,,past,gibbering,,,,,Troubadour,,,,malefic,night horror,torment,,poisonous,,incredible,invisibility,malfeasance
+,,an unpleasant,Vicar,,,,,,,quarterstaff,,Pathfinder,gigantic,,,,,Musician,,,,malevolent,night terror,torture,,polluted,,inexorable,invulnerability,malginance
+,,an unwashed,Vivisectionist,,,,,,,rapier,,Patriarch,glacial,,,,,Jongleur,,,,malign,Noble,venom,,relentless,,infested,irrationality,malice
+,,,Wanderer,,,,,,,razor,,peaks,gleaming,,,,,Prince,,,,malignant,Novice,vile dreams,,repellent,,inviolate,joy,mania
+,,,Warlock,,,,,,,receptacle,,Pilgrim,glistening,,,,,Princess,,,,maniacal,Occultist,visions,,revolting,,invisible,jumping,massacre
+,,,Warrior,,,,,,,reflector,,Pimp,glittering,,,,,Drifter,,,,massive,octopus,visions,,robust,,jagged,killing,melting
+,,,Watchman,,,,,,,relic,,Pirate,gloomy,,,,,Beggar,,,,masterful,ogre,vivisection,,rotten,,flesh flayer,kindness,miasma
+,,,Wayfarer,,,,,,,ring,,plague bringer,glowing,,,,,Guttersnipe,,,,menacing,ooze,voyeurism,,rotting,,living,lava,midnight
+,,,Wench,,,,,,,rod,,plains,good-omened,,,,,Vivisectionist,,,,mighty,Outlaw,vulgarity,,ruined,,loathsome,leaping,might
+,,,Whore,,,,,,,rope,,planets,greasy,,,,,Noble,,,,mindful,pain bringer,wailing,,ruinous,,lost,lechery,mind control
+,,,Widow,,,,,,,saber,,plateau,grim,,,,,whore,,,,miraculous,pain lord,wakefulness,,rune covered,,lucky,lesions,mind reading
+,,,Wino,,,,,,,sarcophagus,,Poet,grisly,,,,,strumpet,,,,mischievous,pain maiden,water,,rustic,,lurid,levitation,misdeeds
+,,,Witch,,,,,,,saw,,prairie,groaning,,,,,Entertainer,,,,moldy,pain master,weeping,,sanctified,,macabre,lies,misery
+,,,Wizard,,,,,,,scabbard,,Prestidigitator,grotesque,,,,,Drunk,,,,monstrous,Patriarch,wending,,savage,,magical,life,mists
+,,,Woodsman,,,,,,,scalemail,,Priest,growing,,,,,Laborer,,,,murderous,phantasm,wind,,scintillating,,malefic,liquification,mockery
+,,,Yeoman,,,,,,,scales,,Priestess,gruesome,,,,,Rake,,,,mutated,phantom,withering,,scorching,,malevolent,loathing,mortality
+,,,Zealot,,,,,,,scalpel,,Prince,harmful,,,,,Watchman,,,,mutating,pit fiend,woe,,screaming,,malignant,longevity,mouths
+,,,,,,,,,,scepter,,Princess,harrowing,,,,,Guard,,,,mutilated,Poet,wounding,,searing,,marvelous,love,murder
+,,,,,,,,,,scimitar,,profane,hateful,,,,,Hag,,,,mutilating,poltergeist,wounds,,secret,,massive,luminescence,mutation
+,,,,,,,,,,scroll tube,,pure,haunted,,,,,Tradesman,,,,mysterious,Prestidigitator,wrong,,seething,,masterful,lunacy,mystery
+,,,,,,,,,,scythe,,quagmire,healing,,,,,Trollop,,,,nauseating,Priest,iron,,seething,,melting,lust,necrosis
+,,,,,,,,,,shackles,,queen,heinous,,,,,Pimp,,,,nefarious,Priestess,lust,,sepulchral,,menacing,madness,night
+,,,,,,,,,,sheath,,Rake,hellish,,,,,Wench,,,,noxious,Prince,perversion,,shadowy,,mercurial,magma,nightmares
+,,,,,,,,,,shield,,Ranger,helpful,,,,,Juggler,,,,numbing,Princess,unholiness,,shameful,,mighty,malfeasance,noxiousness
+,,,,,,,,,,short sword,,Rat catcher,hidden,,,,,Maiden,,,,obliterated,Pyromancer,tentacles,,shattered,,mind blasting,malice,oblivion
+,,,,,,,,,,shovel,,ravine,hideous,,,,,Huntsman,,,,odious,rat,endless hunger,,shining,,mind destroying,mania,obscenity
+,,,,,,,,,,sickle,,reaver,horrible,,,,,Hunter,,,,ominous,ravager,remorseless fury,,sickening,,mind devouring,massacre,offenses
+,,,,,,,,,,skull,,reefs,horrid,,,,,Mystic,,,,pernicious,reaper,fury,,sighing,,mind expanding,melting,opposition
+,,,,,,,,,,skull cap,,river,horrifying,,,,,Singer,,,,perverse,reptile,fatal lust,,silvered,,mind melting,miasma,ordeals
+,,,,,,,,,,spear,,road,howling,,,,,Healer,,,,perverted,revenant,flaying,,singing,,mind rending,might,pain
+,,,,,,,,,,spectacles,,Rogue,huge,,,,,Peddler,,,,pestilential,Rogue,flagellation,,sinister,,miraculous,mind control,panic
+,,,,,,,,,,sphere,,savages,icy,,,,,Archer,,,,phantasmal,scientist,,,sinking,,miraculous,mind reading,perversion
+,,,,,,,,,,spiked club,,satyr,ill-fated,,,,,Herbalist,,,,poisonous,Scoundrel,,,slime covered,,mischievous,mirth,pestilence
+,,,,,,,,,,spoon,,Scoundrel,ill-omened,,,,,Priestess,,,,polluted,seductress,,,smoking,,mist shrouded,misdeeds,phantasms
+,,,,,,,,,,spyglass,,Scout,illusory,,,,,Alchemist,,,,psychotic,Seer,,,smoldering,,misty,misery,plague
+,,,,,,,,,,stabbing sword,,Scribe,imaginary,,,,,Fisherman,,,,putrefying,serpent,,,sorcerous,,moaning,mists,poison
+,,,,,,,,,,staff,,sea,immense,,,,,Muleskinner,,,,raging,serpent man,,,spectacular,,mocking,mockery,poisoning
+,,,,,,,,,,statue,,Seer,immortal,,,,,Outlaw,,,,raving,shadow,,,spectral,,molten,mortality,pollution
+,,,,,,,,,,stein,,serpent,immovable,,,,,Druid,,,,relentless,Shaman,,,spellbound,,monstrous,mouths,power
+,,,,,,,,,,stiletto,,Shaman,implacable,,,,,Grave robber,,,,repellent,simulacrum,,,spiked,,monumental,murder,purification
+,,,,,,,,,,stylus,,shores,inauspicious,,,,,Rat catcher,,,,revolting,sisterhood,,,spiny,,murderous,mutation,putrescence
+,,,,,,,,,,sword,,Singer,incredible,,,,,Hypnotist,,,,rotten,skeleton,,,spooky,,mysterious,mystery,reality
+,,,,,,,,,,table,,skull,indomitable,,,,,Student,,,,rotting,skin flayer,,,stained,,mystical,necrosis,rending
+,,,,,,,,,,tablet,,sky,inexorable,,,,,Trapper,,,,ruined,skin taker,,,stinking,,mystifying,night,resistance
+,,,,,,,,,,talisman,,slave,infested,,,,,Scribe,,,,ruinous,skull,,,stinking,,nauseating,nightmares,rot
+,,,,,,,,,,tambourine,,slave driver,inscribed,,,,,Apprentice,,,,rune encrusted,slasher,,,subterranean,,nefarious,noxiousness,rottenness
+,,,,,,,,,,telescope,,slavers,inverted,,,,,Abyss,,,,scaly,slave lord,,,sullied,,obliterated,oblivion,rotting
+,,,,,,,,,,throne,,slug,inviolate,,,,,Leech,,,,scintillating,slaver,,,tainted,,obscure,offenses,rotting flesh
+,,,,,,,,,,tome,,snake,invisible,,,,,Warlord,,,,scorching,slayer,,,terrible,,odious,opposition,ruin
+,,,,,,,,,,tongs,,snows,jagged,,,,,Barbarian,,,,screaming,slime,,,terrifying,,ominous,ordeals,runes
+,,,,,,,,,,torch,,Soldier,laughing,,,,,lost,,,,searing,slime beast,,,toxic,,parched,pain,sacrifice
+,,,,,,,,,,trident,,Soothsayer,lethal,,,,,past,,,,secret,slime creature,,,tremendous,,perilous,panic,savagery
+,,,,,,,,,,tripod,,Sorcerer,living,,,,,forgotten,,,,seething,slug,,,uncanny,,pernicious,peace,seeing
+,,,,,,,,,,truncheon,,sorceress,loathsome,,,,,,,,,sepulchral,snake,,,undying,,perverse,perversion,serpents
+,,,,,,,,,,tube,,south,lost,,,,,,,,,shadowy,Soldier,,,unearthly,,pestilential,pestilence,shadows
+,,,,,,,,,,tulwar,,Spellbinder,lost,,,,,,,,,shameful,Soothsayer,,,unholy,,phantasmal,phantasms,shame
+,,,,,,,,,,tusk,,spider,lucky,,,,,,,,,shattered,Sorcerer,,,unnerving,,pleasing,plague,shrinking
+,,,,,,,,,,vehicle,,squid,lurid,,,,,,,,,shining,soul binder,,,unpleasant,,poisonous,poison,sickness
+,,,,,,,,,,vessel,,Stargazer,macabre,,,,,,,,,shrieking,soul eater,,,vampiric,,polluted,poisoning,silence
+,,,,,,,,,,vial,,stars,magical,,,,,,,,,sickening,soul render,,,venomous,,profane,pollution,sin
+,,,,,,,,,,visor,,storm,malefic,,,,,,,,,sighing,soul taker,,,vicious,,pulsing,power,skulls
+,,,,,,,,,,walking stick,,storms,malevolent,,,,,,,,,silent,soul thief,,,vile,,puzzling,prosperity,slashing
+,,,,,,,,,,wagon,,Stranger,malignant,,,,,,,,,silvered,specter,,,wailing,,relentless,protection,slaughter
+,,,,,,,,,,wand,,stream,mammoth,,,,,,,,,singing,Spellbinder,,,wayward,,repellent,purification,slaying
+,,,,,,,,,,weapon,,strumpet,marvelous,,,,,,,,,sinister,spider,,,weary,,revolting,purity,sleep
+,,,,,,,,,,well,,Student,massive,,,,,,,,,sinking,spirit,,,weeping,,rotten,putrescence,sleeping
+,,,,,,,,,,whip,,surgeon,masterful,,,,,,,,,slime covered,squid,,,weird,,rotting,purification,slipperiness
+,,,,,,,,,,whistle,,swamp,melting,,,,,,,,,slimy,stalker,,,whispering,,ruined,rapture,sloth
+,,,,,,,,,,,,Swashbuckler,menacing,,,,,,,,,slithering,Stargazer,,,wicked,,ruinous,reality,smiting
+,,,,,,,,,,,,Swordsman,mercurial,,,,,,,,,smoking,statue,,,woeful,,sacred,relaxation,smoke
+,,,,,,,,,,,,taint,mighty,,,,,,,,,smoldering,succubus,,,wonderful,,sanctified,rending,sneaking
+,,,,,,,,,,,,tainted,mildewed,,,,,,,,,sorcerous,surgeon,,,wondrous,,scintillating,resistance,sorcery
+,,,,,,,,,,,,teeth,mind blasting,,,,,,,,,soulless,Swashbuckler,,,wounded,,scorched,rot,sorrow
+,,,,,,,,,,,,temple,mind breaking,,,,,,,,,spectacular,Swordsman,,,wretched,,scorching,rottenness,speed
+,,,,,,,,,,,,Thaumaturge,mind destroying,,,,,,,,,spectral,taint,,,,,screaming,rotting,spying
+,,,,,,,,,,,,Theurgist,mind expanding,,,,,,,,,spellbound,taint lord,,,,,skull,rotting flesh,stalking
+,,,,,,,,,,,,thicket,mind devouring,,,,,,,,,spined,taint master,,,,,searing,ruin,stars
+,,,,,,,,,,,,Thief,mind melting,,,,,,,,,spiny,taint warrior,,,,,secret,runes,storms
+,,,,,,,,,,,,thieves,mind rending,,,,,,,,,spiteful,tentacle,,,,,seething,sacrifice,strangulation
+,,,,,,,,,,,,Thug,mindful,,,,,,,,,spooky,tentacle beast,,,,,sepulchral,salvation,striking
+,,,,,,,,,,,,toad,miraculous,,,,,,,,,stained,tentacle horror,,,,,shadowy,savagery,stupidity
+,,,,,,,,,,,,Toadstool,mischievous,,,,,,,,,stinking,tentacle lord,,,,,shameful,searching,submission
+,,,,,,,,,,,,tomb,moaning,,,,,,,,,subterranean,tentacle warrior,,,,,shattered,seeing,suffering
+,,,,,,,,,,,,tormentors,mocking,,,,,,,,,sullied,tentacle wizard,,,,,shining,seeking,summoning
+,,,,,,,,,,,,torturer,molten,,,,,,,,,tainted,Thaumaturge,,,,,shrieking,serpents,tears
+,,,,,,,,,,,,tower,monstrous,,,,,,,,,tentacled,Theurgist,,,,,shrinking,shadows,tempests
+,,,,,,,,,,,,Tracker,monumental,,,,,,,,,terrible,Thief,,,,,sickening,shame,tentacles
+,,,,,,,,,,,,Tradesman,murderous,,,,,,,,,terrifying,toad,,,,,sighing,shrinking,terror
+,,,,,,,,,,,,Trapper,mutilating,,,,,,,,,titanic,tormentor,,,,,silent,sickness,terrors
+,,,,,,,,,,,,Traveler,mysterious,,,,,,,,,toxic,torturer,,,,,silvered,silence,the befouled
+,,,,,,,,,,,,trees,mystical,,,,,,,,,transforming,Trickster,,,,,singing,sin,the clean
+,,,,,,,,,,,,Trickster,mystifying,,,,,,,,,tremendous,Troll,,,,,sinister,skulls,the damned
+,,,,,,,,,,,,Trollop,nauseating,,,,,,,,,twisted,Troubadour,,,,,sinking,slashing,the dead
+,,,,,,,,,,,,Troubadour,necromantic,,,,,,,,,uncanny,vampire,,,,,slime covered,slaughter,the doomed
+,,,,,,,,,,,,tundra,nefarious,,,,,,,,,undying,vermin,,,,,smoking,slaying,the eyes
+,,,,,,,,,,,,tyrant,nightmarish,,,,,,,,,unearthly,Veteran,,,,,smoldering,sleep,the four winds
+,,,,,,,,,,,,unclean,obliterated,,,,,,,,,unholy,Vicar,,,,,snowy,sleeping,the profane
+,,,,,,,,,,,,undead,obscure,,,,,,,,,unnerving,Vivisectionist,,,,,sorcerous,slipperiness,the sorcerer
+,,,,,,,,,,,,underworld,occult,,,,,,,,,unpleasant,vulture,,,,,soul destroying,sloth,the tainted
+,,,,,,,,,,,,unholy,odious,,,,,,,,,unseen,Warlock,,,,,soul devouring,smiting,the unclean
+,,,,,,,,,,,,unimaginable,ominous,,,,,,,,,unyielding,Warrior,,,,,soul eating,smoke,the undead
+,,,,,,,,,,,,universe,perilous,,,,,,,,,vampiric,watcher,,,,,sparkling,sneaking,the unholy
+,,,,,,,,,,,,Vagabond,pernicious,,,,,,,,,venerable,whip master,,,,,spectacular,spirit,time
+,,,,,,,,,,,,Veteran,perplexing,,,,,,,,,vengeful,Witch,,,,,spectral,sorcery,torment
+,,,,,,,,,,,,village,perverse,,,,,,,,,venomous,Wizard,,,,,spellbound,sorrow,torture
+,,,,,,,,,,,,Vivisectionist,pestilential,,,,,,,,,vicious,wolf,,,,,spooky,speed,trepidation
+,,,,,,,,,,,,Wanderer,phantasmal,,,,,,,,,vile,worm,,,,,stained,spying,trials
+,,,,,,,,,,,,Warlock,pleasing,,,,,,,,,wailing,wraith,,,,,stinking,stalking,tribulation
+,,,,,,,,,,,,warlord,poisonous,,,,,,,,,wayward,wyrm,,,,,storm wracked,stars,tusks
+,,,,,,,,,,,,Warrior,polluted,,,,,,,,,weary,zombie,,,,,stormy,storms,tyranny
+,,,,,,,,,,,,wasteland,ponderous,,,,,,,,,weeping,,,,,,strange,strangulation,venom
+,,,,,,,,,,,,Watchman,portentous,,,,,,,,,weird,,,,,,subterranean,striking,vile dreams
+,,,,,,,,,,,,Wayfarer,powerful,,,,,,,,,whispering,,,,,,sullied,stupidity,visions
+,,,,,,,,,,,,Wench,primal,,,,,,,,,wicked,,,,,,swirling,submission,vivisection
+,,,,,,,,,,,,west,primitive,,,,,,,,,woeful,,,,,,tainted,suffering,voyeurism
+,,,,,,,,,,,,whore,prismatic,,,,,,,,,wondrous,,,,,,terrible,summoning,vulgarity
+,,,,,,,,,,,,wilderness,pristine,,,,,,,,,wounded,,,,,,terrifying,tears,wailing
+,,,,,,,,,,,,wind,profane,,,,,,,,,wretched,,,,,,throbbing,tempests,wakefulness
+,,,,,,,,,,,,Wino,pulsing,,,,,,,,,,,,,,,titanic,tentacles,water
+,,,,,,,,,,,,Witch,puzzling,,,,,,,,,,,,,,,toxic,terror,weakness
+,,,,,,,,,,,,Wizard,relentless,,,,,,,,,,,,,,,tremendous,terrors,weeping
+,,,,,,,,,,,,wolf,repellent,,,,,,,,,,,,,,,uncanny,time,wickedness
+,,,,,,,,,,,,wolves,revolting,,,,,,,,,,,,,,,undying,torment,wind
+,,,,,,,,,,,,,ridiculous,,,,,,,,,,,,,,,unearthly,torture,winds
+,,,,,,,,,,,,,rigid,,,,,,,,,,,,,,,unfathomable,tracking,wishing
+,,,,,,,,,,,,,robust,,,,,,,,,,,,,,,unholy,trepidation,witchcraft
+,,,,,,,,,,,,,rotten,,,,,,,,,,,,,,,unlucky,trials,withering
+,,,,,,,,,,,,,rotting,,,,,,,,,,,,,,,unnerving,tribulation,wizardry
+,,,,,,,,,,,,,ruined,,,,,,,,,,,,,,,unpleasant,truth,woe
+,,,,,,,,,,,,,ruinous,,,,,,,,,,,,,,,unsanctified,truthfulness,wounding
+,,,,,,,,,,,,,rune covered,,,,,,,,,,,,,,,vampiric,tusks,wounds
+,,,,,,,,,,,,,rune covered,,,,,,,,,,,,,,,veiled,tyranny,wrong
+,,,,,,,,,,,,,rune encrusted,,,,,,,,,,,,,,,venomous,venom,wrongness
+,,,,,,,,,,,,,rune etched,,,,,,,,,,,,,,,vicious,vile dreams,
+,,,,,,,,,,,,,rune etched,,,,,,,,,,,,,,,vile,visions,
+,,,,,,,,,,,,,rune inscribed,,,,,,,,,,,,,,,wailing,vivisection,
+,,,,,,,,,,,,,rustic,,,,,,,,,,,,,,,wayward,voyages,
+,,,,,,,,,,,,,sacred,,,,,,,,,,,,,,,weary,voyeurism,
+,,,,,,,,,,,,,sanctified,,,,,,,,,,,,,,,weeping,vulgarity,
+,,,,,,,,,,,,,savage,,,,,,,,,,,,,,,weird,wailing,
+,,,,,,,,,,,,,scintillating,,,,,,,,,,,,,,,whispering,wakefulness,
+,,,,,,,,,,,,,scorching,,,,,,,,,,,,,,,wicked,water,
+,,,,,,,,,,,,,screaming,,,,,,,,,,,,,,,wild,weakness,
+,,,,,,,,,,,,,searing,,,,,,,,,,,,,,,windswept,weeping,
+,,,,,,,,,,,,,secret,,,,,,,,,,,,,,,windy,wind,
+,,,,,,,,,,,,,seething,,,,,,,,,,,,,,,withered,winds,
+,,,,,,,,,,,,,seething,,,,,,,,,,,,,,,woeful,wisdom,
+,,,,,,,,,,,,,sepulchral,,,,,,,,,,,,,,,wonderful,wishing,
+,,,,,,,,,,,,,shadowy,,,,,,,,,,,,,,,wondrous,witchcraft,
+,,,,,,,,,,,,,shameful,,,,,,,,,,,,,,,wretched,withering,
+,,,,,,,,,,,,,shattered,,,,,,,,,,,,,,,,wizardry,
+,,,,,,,,,,,,,shining,,,,,,,,,,,,,,,,woe,
+,,,,,,,,,,,,,shrieking,,,,,,,,,,,,,,,,wonder,
+,,,,,,,,,,,,,shrinking,,,,,,,,,,,,,,,,wounding,
+,,,,,,,,,,,,,sickening,,,,,,,,,,,,,,,,wounds,
+,,,,,,,,,,,,,sighing,,,,,,,,,,,,,,,,wrong,
+,,,,,,,,,,,,,silent,,,,,,,,,,,,,,,,wrongness,
+,,,,,,,,,,,,,silvered,,,,,,,,,,,,,,,,youth,
+,,,,,,,,,,,,,singing,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,sinister,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,sinking,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,skull adorned,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,skull covered,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,skull etched,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,slime covered,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,slimy,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,smoking,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,smoldering,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,sorcerous,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,soul destroying,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,soul devouring,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,soul eating,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,sparkling,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,spectacular,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,spectral,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,spellbound,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,spiked,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,spiny,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,spooky,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,stained,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,stalwart,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,steely,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,stinking,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,stout,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,strange,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,sturdy,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,subterranean,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,sullied,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,tainted,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,terminal,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,terrible,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,terrifying,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,thickened,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,threatening,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,throbbing,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,timeless,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,titanic,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,toxic,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,tremendous,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,twisted,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,unbending,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,uncanny,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,undying,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,unearthly,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,unfathomable,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,unholy,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,unknown,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,unlucky,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,unnatural,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,unnerving,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,unpleasant,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,unseen,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,unstable,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,unyielding,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,vampiric,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,venomous,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,vibrating,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,vicious,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,vile,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,vitriolic,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,volcanic,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,wailing,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,warped,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,wayward,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,weary,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,weeping,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,weird,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,whispering,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,whimpering,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,wicked,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,woeful,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,wonderful,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,wondrous,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,wounding,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,wretched,,,,,,,,,,,,,,,,,
