@@ -6,6 +6,7 @@ activity-compose = "1.9.3"
 junit = "4.13.2"
 core-ktx = "1.13.1"
 lifecycle = "2.8.7"
+commons-csv = "1.11.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
@@ -15,6 +16,7 @@ compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
+commons-csv = { module = "org.apache.commons:commons-csv", version.ref = "commons-csv" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]
