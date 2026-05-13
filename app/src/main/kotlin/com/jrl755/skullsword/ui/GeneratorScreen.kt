@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -91,6 +92,9 @@ fun GeneratorScreen(viewModel: AdventureViewModel) {
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.weight(1f),
                             )
+                            IconButton(onClick = { viewModel.saveCurrent() }) {
+                                Icon(Icons.Filled.Star, contentDescription = "Save to history")
+                            }
                             IconButton(onClick = { shareAdventure(context, result) }) {
                                 Icon(Icons.Filled.Share, contentDescription = "Share")
                             }
