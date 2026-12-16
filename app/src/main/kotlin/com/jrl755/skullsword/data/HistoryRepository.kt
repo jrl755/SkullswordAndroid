@@ -10,8 +10,16 @@ class HistoryRepository(private val dao: HistoryDao) {
 
     fun observeAll(): Flow<List<HistoryEntity>> = dao.observeAll()
 
-    suspend fun save(kind: String, text: String, generatedAt: Long = System.currentTimeMillis()): Long =
-        dao.insert(HistoryEntity(kind = kind, text = text, generatedAt = generatedAt))
+    suspend fun save(
+        kind: String,
+        text: String,
+        generatedAt: Long = System.currentTimeMillis(),
+        note: String = "",
+    ): Long = dao.insert(
+        HistoryEntity(kind = kind, text = text, generatedAt = generatedAt, note = note),
+    )
+
+    suspend fun updateNote(id: Long, note: String) = dao.updateNote(id, note)
 
     suspend fun delete(id: Long) = dao.delete(id)
 

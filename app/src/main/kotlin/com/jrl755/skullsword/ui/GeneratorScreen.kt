@@ -59,6 +59,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -91,6 +92,10 @@ fun GeneratorScreen(
     val haptics = LocalHapticFeedback.current
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
+    val copiedMsg = stringResource(R.string.snackbar_copied)
+    val savedMsg = stringResource(R.string.snackbar_saved)
+    val alreadySavedMsg = stringResource(R.string.snackbar_already_saved)
+    val unlockToRerollMsg = stringResource(R.string.snackbar_unlock_to_reroll)
 
     fun roll(kind: GeneratorKind) {
         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -131,7 +136,7 @@ fun GeneratorScreen(
                                 color = MaterialTheme.colorScheme.error,
                             )
                             Button(onClick = { viewModel.retryLoadLore() }) {
-                                Text("Retry")
+                                Text(stringResource(R.string.action_retry))
                             }
                         }
                     }
@@ -142,12 +147,15 @@ fun GeneratorScreen(
             OutlinedTextField(
                 value = baseWord,
                 onValueChange = { baseWord = it },
-                label = { Text("Base word (optional)") },
-                placeholder = { Text("e.g. Dragon, Citadel, Blade") },
+                label = { Text(stringResource(R.string.base_word_label)) },
+                placeholder = { Text(stringResource(R.string.base_word_placeholder)) },
                 trailingIcon = {
                     if (baseWord.isNotEmpty()) {
                         IconButton(onClick = { baseWord = "" }) {
-                            Icon(Icons.Filled.Clear, contentDescription = "Clear base word")
+                            Icon(
+                                Icons.Filled.Clear,
+                                contentDescription = stringResource(R.string.cd_clear_base_word),
+                            )
                         }
                     }
                 },
@@ -162,7 +170,7 @@ fun GeneratorScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "Item material:",
+                        stringResource(R.string.item_material_label),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -182,19 +190,19 @@ fun GeneratorScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Roll mode:",
+                    stringResource(R.string.roll_mode_label),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 FilterChip(
                     selected = !isBatchMode,
                     onClick = { isBatchMode = false },
-                    label = { Text("Single") },
+                    label = { Text(stringResource(R.string.roll_mode_single)) },
                 )
                 FilterChip(
                     selected = isBatchMode,
                     onClick = { isBatchMode = true },
-                    label = { Text("Roll 5") },
+                    label = { Text(stringResource(R.string.roll_mode_batch)) },
                 )
             }
 
@@ -271,16 +279,16 @@ fun GeneratorScreen(
                         },
                         onCopyText = { text ->
                             clipboard.setText(AnnotatedString(text))
-                            onShowMessage("Copied to clipboard")
+                            onShowMessage(copiedMsg)
                         },
                         onSaveItem = { index ->
                             val item = result.batchItems.getOrNull(index) ?: return@BatchOutputCard
                             if (item.isSaved) {
-                                onShowMessage("Already saved to history")
+                                onShowMessage(alreadySavedMsg)
                             } else {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 viewModel.saveBatchItem(index)
-                                onShowMessage("Saved to history")
+                                onShowMessage(savedMsg)
                             }
                         },
                         onShareText = { text ->
@@ -304,20 +312,20 @@ fun GeneratorScreen(
                             if (viewModel.reroll()) {
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             } else {
-                                onShowMessage("Unlock at least one part to reroll")
+                                onShowMessage(unlockToRerollMsg)
                             }
                         },
                         onCopy = {
                             clipboard.setText(AnnotatedString(result.text))
-                            onShowMessage("Copied to clipboard")
+                            onShowMessage(copiedMsg)
                         },
                         onSave = {
                             if (result.isSaved) {
-                                onShowMessage("Already saved to history")
+                                onShowMessage(alreadySavedMsg)
                             } else {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 viewModel.saveCurrent()
-                                onShowMessage("Saved to history")
+                                onShowMessage(savedMsg)
                             }
                         },
                         onShare = {
@@ -341,12 +349,12 @@ private fun EmptyOutputCard() {
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(
-                "Forge Your Next Prompt",
+                stringResource(R.string.empty_output_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
             Text(
-                "Pick a category above or roll a full adventure hook.",
+                stringResource(R.string.empty_output_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -407,22 +415,27 @@ private fun SingleOutputCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onReroll) {
-                    Icon(Icons.Filled.Refresh, contentDescription = "Reroll")
+                    Icon(
+                        Icons.Filled.Refresh,
+                        contentDescription = stringResource(R.string.cd_reroll),
+                    )
                 }
                 IconButton(onClick = onCopy) {
                     Icon(
                         painter = painterResource(R.drawable.ic_content_copy),
-                        contentDescription = "Copy",
+                        contentDescription = stringResource(R.string.cd_copy),
                     )
                 }
                 IconButton(onClick = onSave) {
                     Icon(
                         Icons.Filled.Star,
-                        contentDescription = if (result.isSaved) {
-                            "Saved to history"
-                        } else {
-                            "Save to history"
-                        },
+                        contentDescription = stringResource(
+                            if (result.isSaved) {
+                                R.string.cd_saved_to_history
+                            } else {
+                                R.string.cd_save_to_history
+                            },
+                        ),
                         tint = if (result.isSaved) {
                             MaterialTheme.colorScheme.primary
                         } else {
@@ -431,7 +444,10 @@ private fun SingleOutputCard(
                     )
                 }
                 IconButton(onClick = onShare) {
-                    Icon(Icons.Filled.Share, contentDescription = "Share")
+                    Icon(
+                        Icons.Filled.Share,
+                        contentDescription = stringResource(R.string.cd_share),
+                    )
                 }
             }
 
@@ -462,9 +478,9 @@ private fun AdventureBuilderSection(
 ) {
     val lockedCount = draft.locked.size
     val toggleLabel = if (lockedCount > 0) {
-        "Customize parts ($lockedCount locked)"
+        stringResource(R.string.customize_parts_locked, lockedCount)
     } else {
-        "Customize parts"
+        stringResource(R.string.customize_parts)
     }
 
     Row(
@@ -483,7 +499,9 @@ private fun AdventureBuilderSection(
         )
         Icon(
             imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-            contentDescription = if (expanded) "Collapse parts" else "Expand parts",
+            contentDescription = stringResource(
+                if (expanded) R.string.cd_collapse_parts else R.string.cd_expand_parts,
+            ),
             tint = MaterialTheme.colorScheme.primary,
         )
     }
@@ -517,13 +535,13 @@ private fun AdventureBuilderSection(
                         if (isLocked) {
                             Icon(
                                 Icons.Filled.Lock,
-                                contentDescription = "Unlock ${slot.label}",
+                                contentDescription = stringResource(R.string.cd_unlock_slot, slot.label),
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                         } else {
                             Icon(
                                 painter = painterResource(R.drawable.ic_lock_open),
-                                contentDescription = "Lock ${slot.label}",
+                                contentDescription = stringResource(R.string.cd_lock_slot, slot.label),
                                 tint = LocalContentColor.current.copy(alpha = 0.6f),
                             )
                         }
@@ -531,7 +549,7 @@ private fun AdventureBuilderSection(
                     IconButton(onClick = { onRerollSlot(slot) }) {
                         Icon(
                             Icons.Filled.Refresh,
-                            contentDescription = "Reroll ${slot.label}",
+                            contentDescription = stringResource(R.string.cd_reroll_slot, slot.label),
                         )
                     }
                 }
@@ -575,16 +593,22 @@ private fun BatchOutputCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onRerollAll) {
-                    Icon(Icons.Filled.Refresh, contentDescription = "Reroll batch")
+                    Icon(
+                        Icons.Filled.Refresh,
+                        contentDescription = stringResource(R.string.cd_reroll_batch),
+                    )
                 }
                 IconButton(onClick = { onCopyText(result.text) }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_content_copy),
-                        contentDescription = "Copy all",
+                        contentDescription = stringResource(R.string.cd_copy_all),
                     )
                 }
                 IconButton(onClick = { onShareText(result.text) }) {
-                    Icon(Icons.Filled.Share, contentDescription = "Share all")
+                    Icon(
+                        Icons.Filled.Share,
+                        contentDescription = stringResource(R.string.cd_share_all),
+                    )
                 }
             }
 
@@ -606,17 +630,16 @@ private fun BatchOutputCard(
                     IconButton(onClick = { onCopyText(item.text) }) {
                         Icon(
                             painter = painterResource(R.drawable.ic_content_copy),
-                            contentDescription = "Copy option ${index + 1}",
+                            contentDescription = stringResource(R.string.cd_copy_option, index + 1),
                         )
                     }
                     IconButton(onClick = { onSaveItem(index) }) {
                         Icon(
                             Icons.Filled.Star,
-                            contentDescription = if (item.isSaved) {
-                                "Saved option ${index + 1}"
-                            } else {
-                                "Save option ${index + 1}"
-                            },
+                            contentDescription = stringResource(
+                                if (item.isSaved) R.string.cd_saved_option else R.string.cd_save_option,
+                                index + 1,
+                            ),
                             tint = if (item.isSaved) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -660,13 +683,13 @@ private fun OutputHeaderRow(
             IconButton(onClick = onPrevious, enabled = canGoBack) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Previous roll",
+                    contentDescription = stringResource(R.string.cd_previous_roll),
                 )
             }
             IconButton(onClick = onNext, enabled = canGoForward) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = "Next roll",
+                    contentDescription = stringResource(R.string.cd_next_roll),
                 )
             }
         }

@@ -1,6 +1,7 @@
 package com.jrl755.skullsword.ui
 
 import com.jrl755.skullsword.FakeHistoryDao
+import com.jrl755.skullsword.data.HistoryEntity
 import com.jrl755.skullsword.data.HistoryRepository
 import com.jrl755.skullsword.domain.AdventureSlot
 import com.jrl755.skullsword.sampleLore
@@ -345,5 +346,46 @@ class AdventureViewModelTest {
 
         vm.restoreHistoryEntry(saved)
         assertTrue(vm.output.value!!.batchItems[0].isSaved)
+    }
+
+    @Test
+    fun `updateHistoryNote trims note and Undo delete preserves note`() = runTest {
+        val (vm, _) = newViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.savedHistory.collect {}
+        }
+
+        vm.generate(GeneratorKind.SITE)
+        vm.saveCurrent()
+        val id = vm.savedHistory.value.single().id
+
+        vm.updateHistoryNote(id, "  Under Thornkeep  ")
+        val annotated = vm.savedHistory.value.single()
+        assertEquals("Under Thornkeep", annotated.note)
+
+        vm.deleteHistoryEntry(id)
+        assertTrue(vm.savedHistory.value.isEmpty())
+
+        vm.restoreHistoryEntry(annotated)
+        assertEquals("Under Thornkeep", vm.savedHistory.value.single().note)
+    }
+
+    @Test
+    fun `formatHistoryAsMarkdown includes headings timestamps text and notes`() {
+        val millis = Instant.parse("2026-05-12T15:30:00Z").toEpochMilli()
+        val md = formatHistoryAsMarkdown(
+            entries = listOf(
+                HistoryEntity(id = 1, kind = "ITEM", text = "The Iron Blade", generatedAt = millis, note = "Boss loot"),
+                HistoryEntity(id = 2, kind = "CREATURE", text = "The Dark Hydra", generatedAt = millis, note = ""),
+            ),
+            zoneId = ZoneId.of("UTC"),
+            locale = Locale.US,
+        )
+        assertTrue(md.startsWith("# Skullsword Saved Adventures"))
+        assertTrue("## Magic Item — May 12, 2026 3:30 PM" in md)
+        assertTrue("The Iron Blade" in md)
+        assertTrue("> Note: Boss loot" in md)
+        assertTrue("## Monstrous Creature — May 12, 2026 3:30 PM" in md)
+        assertTrue("The Dark Hydra" in md)
     }
 }

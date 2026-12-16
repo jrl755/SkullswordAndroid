@@ -14,6 +14,9 @@ interface HistoryDao {
     @Query("SELECT * FROM history ORDER BY generatedAt DESC")
     fun observeAll(): Flow<List<HistoryEntity>>
 
+    @Query("UPDATE history SET note = :note WHERE id = :id")
+    suspend fun updateNote(id: Long, note: String)
+
     @Query("DELETE FROM history WHERE id = :id")
     suspend fun delete(id: Long)
 

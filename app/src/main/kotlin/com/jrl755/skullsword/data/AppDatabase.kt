@@ -4,23 +4,29 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
  * Room database for on-device history persistence.
  *
- * v1 schema (version 1) uses `fallbackToDestructiveMigration`. This
- * is a named decision: any future @Entity field addition requires
- * either (a) writing a proper Migration or (b) consciously deciding
- * that destroying user history on schema bump is acceptable. Both
- * choices must be made explicitly.
+ * Uses explicit [Migration]s rather than destructive fallback so user-saved
+ * adventures are preserved across schema upgrades.
  */
-@Database(entities = [HistoryEntity::class], version = 1, exportSchema = true)
+@Database(entities = [HistoryEntity::class], version = 2, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun historyDao(): HistoryDao
 
     companion object {
         private const val DB_NAME = "skullsword.db"
+
+        val MIGRATION_1_2: Migration = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `history` ADD COLUMN `note` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_history_generatedAt` ON `history` (`generatedAt`)")
+            }
+        }
 
         @Volatile private var INSTANCE: AppDatabase? = null
 
@@ -31,7 +37,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     DB_NAME,
                 )
-                    .fallbackToDestructiveMigration()
+                    .addMigrations(MIGRATION_1_2)
                     .build()
                     .also { INSTANCE = it }
             }

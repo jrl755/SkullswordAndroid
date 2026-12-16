@@ -31,7 +31,7 @@ import kotlin.random.Random
 
 enum class GeneratorKind(
     val label: String,
-    @DrawableRes val iconRes: Int,
+    @get:DrawableRes val iconRes: Int,
 ) {
     ITEM("Magic Item", R.drawable.ic_category_item),
     LOCATION("Geographic Location", R.drawable.ic_category_location),
@@ -347,12 +347,19 @@ class AdventureViewModel(
         }
     }
 
+    fun updateHistoryNote(id: Long, note: String) {
+        viewModelScope.launch {
+            history.updateNote(id, note.trim())
+        }
+    }
+
     fun restoreHistoryEntry(entry: HistoryEntity) {
         viewModelScope.launch {
             val newId = history.save(
                 kind = entry.kind,
                 text = entry.text,
                 generatedAt = entry.generatedAt,
+                note = entry.note,
             )
             updateAllRolls { roll ->
                 val updatedSingle = if (!roll.isBatch && !roll.isSaved &&

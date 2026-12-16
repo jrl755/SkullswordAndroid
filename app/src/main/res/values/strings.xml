@@ -1,3 +1,80 @@
 <resources>
-    <string name="app_name">"Skullsword\'s Adventure Creator"</string>
+    <string name="app_name">Skullsword\'s Adventure Creator</string>
+
+    <!-- Navigation & Top Bar -->
+    <string name="nav_generate">Generate</string>
+    <string name="nav_history">History</string>
+    <string name="title_generate">Skullsword</string>
+    <string name="title_history">Saved Adventures</string>
+
+    <!-- Generator Screen -->
+    <string name="base_word_label">Base word (optional)</string>
+    <string name="base_word_placeholder">e.g. Dragon, Citadel, Blade</string>
+    <string name="cd_clear_base_word">Clear base word</string>
+    <string name="item_material_label">Item material:</string>
+    <string name="roll_mode_label">Roll mode:</string>
+    <string name="roll_mode_single">Single</string>
+    <string name="roll_mode_batch">Roll 5</string>
+    <string name="action_retry">Retry</string>
+    <string name="empty_output_title">Forge Your Next Prompt</string>
+    <string name="empty_output_body">Pick a category above or roll a full adventure hook.</string>
+
+    <!-- Output Card & Adventure Builder -->
+    <string name="cd_previous_roll">Previous roll</string>
+    <string name="cd_next_roll">Next roll</string>
+    <string name="cd_reroll">Reroll</string>
+    <string name="cd_reroll_batch">Reroll batch</string>
+    <string name="cd_copy">Copy</string>
+    <string name="cd_copy_all">Copy all</string>
+    <string name="cd_copy_option">Copy option %1$d</string>
+    <string name="cd_save_to_history">Save to history</string>
+    <string name="cd_saved_to_history">Saved to history</string>
+    <string name="cd_save_option">Save option %1$d</string>
+    <string name="cd_saved_option">Saved option %1$d</string>
+    <string name="cd_share">Share</string>
+    <string name="cd_share_all">Share all</string>
+    <string name="customize_parts">Customize parts</string>
+    <string name="customize_parts_locked">Customize parts (%1$d locked)</string>
+    <string name="cd_expand_parts">Expand parts</string>
+    <string name="cd_collapse_parts">Collapse parts</string>
+    <string name="cd_lock_slot">Lock %1$s</string>
+    <string name="cd_unlock_slot">Unlock %1$s</string>
+    <string name="cd_reroll_slot">Reroll %1$s</string>
+
+    <!-- History Screen -->
+    <string name="history_search_label">Search saved adventures</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="filter_all">All</string>
+    <string name="history_count_header">Saved Adventures (%1$d)</string>
+    <string name="history_filtered_header">Showing %1$d of %2$d</string>
+    <string name="action_export">Export</string>
+    <string name="action_clear_all">Clear all</string>
+    <string name="action_clear_filters">Clear filters</string>
+    <string name="empty_history_title">No saved adventures yet.</string>
+    <string name="empty_history_body">Generate something on the Generate tab, then tap the star to save it.</string>
+    <string name="empty_filtered_title">No matching adventures.</string>
+    <string name="empty_filtered_body">Try another search term or clear your category filter.</string>
+    <string name="cd_edit_note">Edit note</string>
+    <string name="cd_delete">Delete</string>
+    <string name="note_prefix">Note: %1$s</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_clear_title">Clear history?</string>
+    <string name="dialog_clear_body">This will delete all saved adventures.</string>
+    <string name="dialog_note_title">Campaign note</string>
+    <string name="dialog_note_placeholder">e.g. Session 4 — under Thornkeep</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Snackbars & Share -->
+    <string name="snackbar_copied">Copied to clipboard</string>
+    <string name="snackbar_saved">Saved to history</string>
+    <string name="snackbar_already_saved">Already saved to history</string>
+    <string name="snackbar_unlock_to_reroll">Unlock at least one part to reroll</string>
+    <string name="snackbar_deleted">Deleted from history</string>
+    <string name="snackbar_history_cleared">History cleared</string>
+    <string name="snackbar_note_saved">Note updated</string>
+    <string name="action_undo">Undo</string>
+    <string name="share_chooser_title">Share adventure</string>
+    <string name="share_export_subject">Skullsword Saved Adventures</string>
 </resources>

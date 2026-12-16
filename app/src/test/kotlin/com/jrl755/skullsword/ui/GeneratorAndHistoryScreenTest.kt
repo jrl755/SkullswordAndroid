@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.ActivityInfo
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasClickAction
@@ -14,7 +15,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.AnnotatedString
 import androidx.test.core.app.ApplicationProvider
 import com.jrl755.skullsword.FakeHistoryDao
 import com.jrl755.skullsword.SkullswordApp
@@ -130,6 +133,7 @@ class GeneratorAndHistoryScreenTest {
 
         // Generate and save once (plus verify second tap does not duplicate).
         composeRule.onNodeWithText("Magic Item").performClick()
+        val savedText = vm.output.value!!.text
         composeRule.onNodeWithContentDescription("Save to history").performClick()
         composeRule.onNodeWithContentDescription("Saved to history").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Saved to history").performClick()
@@ -137,7 +141,7 @@ class GeneratorAndHistoryScreenTest {
         // Navigate to History tab and verify saved entry.
         composeRule.onNodeWithText("History").performClick()
         composeRule.onNodeWithText("Saved Adventures (1)").assertIsDisplayed()
-        composeRule.onNodeWithText("Magic Item").assertIsDisplayed()
+        composeRule.onNodeWithText(savedText).assertIsDisplayed()
         assertEquals(1, vm.savedHistory.value.size)
 
         // Delete the entry, verify empty state, then tap Undo to restore.
@@ -221,5 +225,53 @@ class GeneratorAndHistoryScreenTest {
         composeRule.onNodeWithText("Customize parts (1 locked)").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Reroll Monstrous Guardian").performScrollTo().performClick()
         assertEquals(true, vm.canGoBack.value)
+    }
+
+    @Test
+    fun `History search category filter and clear filters work`() {
+        val (vm, _) = newViewModel()
+        vm.generate(GeneratorKind.ITEM, base = "Chalice")
+        vm.saveCurrent()
+        vm.generate(GeneratorKind.CREATURE, base = "Wyvern")
+        vm.saveCurrent()
+
+        composeRule.setContent {
+            SkullswordTheme {
+                HistoryScreen(viewModel = vm)
+            }
+        }
+
+        composeRule.onNodeWithText("Saved Adventures (2)").assertIsDisplayed()
+
+        // Filter by category chip.
+        composeRule.onNode(hasText("Magic Item") and hasClickAction()).performClick()
+        composeRule.onNodeWithText("Showing 1 of 2").assertIsDisplayed()
+
+        // Search for non-matching term shows empty filter state and Clear filters resets.
+        composeRule.onNodeWithTag("history_search_input").performTextInput("zzzzz")
+        composeRule.onNodeWithText("No matching adventures.").assertIsDisplayed()
+        composeRule.onNodeWithText("Clear filters").performClick()
+        composeRule.onNodeWithText("Saved Adventures (2)").assertIsDisplayed()
+    }
+
+    @Test
+    fun `History edit note dialog saves and renders campaign note`() {
+        val (vm, _) = newViewModel()
+        vm.generate(GeneratorKind.SITE)
+        vm.saveCurrent()
+
+        composeRule.setContent {
+            SkullswordTheme {
+                HistoryScreen(viewModel = vm)
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Edit note").performClick()
+        composeRule.onNodeWithTag("note_dialog_input")
+            .performSemanticsAction(SemanticsActions.SetText) {
+                it(AnnotatedString("Session 4 dungeon"))
+            }
+        composeRule.onNodeWithTag("note_dialog_save").performClick()
+        composeRule.onNodeWithText("Note: Session 4 dungeon").assertIsDisplayed()
     }
 }

@@ -63,6 +63,14 @@ internal class FakeHistoryDao : HistoryDao {
         return id
     }
 
+    override suspend fun updateNote(id: Long, note: String) {
+        val index = rows.indexOfFirst { it.id == id }
+        if (index >= 0) {
+            rows[index] = rows[index].copy(note = note)
+            emitSorted()
+        }
+    }
+
     override suspend fun delete(id: Long) {
         rows.removeAll { it.id == id }
         emitSorted()

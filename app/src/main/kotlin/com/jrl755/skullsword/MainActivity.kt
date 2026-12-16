@@ -29,8 +29,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.annotation.StringRes
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -64,21 +66,21 @@ class MainActivity : ComponentActivity() {
 
 private sealed class Destination(
     val route: String,
-    val label: String,
-    val title: String,
+    @get:StringRes val labelRes: Int,
+    @get:StringRes val titleRes: Int,
     val icon: ImageVector,
 ) {
     data object Generator : Destination(
         route = "generator",
-        label = "Generate",
-        title = "Skullsword",
+        labelRes = R.string.nav_generate,
+        titleRes = R.string.title_generate,
         icon = Icons.Filled.Edit,
     )
 
     data object History : Destination(
         route = "history",
-        label = "History",
-        title = "Saved Adventures",
+        labelRes = R.string.nav_history,
+        titleRes = R.string.title_history,
         icon = Icons.AutoMirrored.Filled.List,
     )
 }
@@ -102,7 +104,7 @@ internal fun SkullswordApp(viewModel: AdventureViewModel) {
             val result = snackbarHostState.showSnackbar(
                 message = message,
                 actionLabel = actionLabel,
-                duration = if (actionLabel != null) SnackbarDuration.Short else SnackbarDuration.Short,
+                duration = SnackbarDuration.Short,
             )
             if (result == SnackbarResult.ActionPerformed) {
                 onAction?.invoke()
@@ -115,7 +117,7 @@ internal fun SkullswordApp(viewModel: AdventureViewModel) {
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = activeDestination.title,
+                        text = stringResource(activeDestination.titleRes),
                         style = MaterialTheme.typography.titleLarge,
                     )
                 },
@@ -129,6 +131,7 @@ internal fun SkullswordApp(viewModel: AdventureViewModel) {
         bottomBar = {
             NavigationBar {
                 destinations.forEach { destination ->
+                    val label = stringResource(destination.labelRes)
                     NavigationBarItem(
                         selected = currentRoute == destination.route,
                         onClick = {
@@ -154,13 +157,13 @@ internal fun SkullswordApp(viewModel: AdventureViewModel) {
                                         }
                                     },
                                 ) {
-                                    Icon(destination.icon, contentDescription = destination.label)
+                                    Icon(destination.icon, contentDescription = label)
                                 }
                             } else {
-                                Icon(destination.icon, contentDescription = destination.label)
+                                Icon(destination.icon, contentDescription = label)
                             }
                         },
-                        label = { Text(destination.label) },
+                        label = { Text(label) },
                     )
                 }
             }

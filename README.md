@@ -16,13 +16,14 @@ See `ANDROID_PORT_PLAN.md` for the staged port roadmap.
 
 ## Status
 
-Ports 1–6 implemented:
+All port and product-polish phases complete:
 - RFC-4180 CSV lore loader (`lore.csv`: 31 categories, 4,023 entries) with async IO loading
-- All six adventure/fantasy generators ported with distribution trip-wires
-- Material 3 Compose UI (`Generate` & `History` tabs, optional base word, adaptive light/dark theme)
-- Room-backed history persistence with Save, Share, Delete, and Clear All
-- JVM unit, Room DAO (in-memory SQLite), and Compose UI tests via Robolectric
-- Play Store readiness: adaptive + monochrome launcher icons, `targetSdk = 36` (Android 16), R8 minification/shrinking, env-var release signing, and [Privacy Policy](docs/PRIVACY_POLICY.md)
+- All six adventure/fantasy generators ported with distribution trip-wires, clean prose grammar, and structured `AdventureDraft` per-slot Lock & Reroll
+- Custom Skullsword Material 3 theme (forged gold + midnight slate dark mode, parchment light mode, serif display/prose typography, splash screen)
+- Output-first Generator UI with 2×2 category grid, primary Full Adventure CTA, context-aware Hard/Soft/Any item material selector, `Single` / `Roll 5` batch mode, session Back/Forward roll history, Copy, Save, and Share
+- Room v2 history persistence (with explicit `MIGRATION_1_2`, indexed `generatedAt`, search, category filter chips, inline campaign notes, Undo on delete, and Markdown export)
+- 57 automated unit, Room SQLite/migration, and Compose UI tests via Robolectric + GitHub Actions CI
+- Play Store readiness: adaptive + monochrome launcher icons, `targetSdk = 36` (Android 16), R8 minification/shrinking, env-var release signing, localized `strings.xml`, and [Privacy Policy](docs/PRIVACY_POLICY.md)
 
 ## Play Store Submission Checklist
 
