@@ -1,11 +1,13 @@
 package com.jrl755.skullsword.ui
 
 import android.content.Context
+import androidx.annotation.DrawableRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.jrl755.skullsword.R
 import com.jrl755.skullsword.data.AppDatabase
 import com.jrl755.skullsword.data.HistoryEntity
 import com.jrl755.skullsword.data.HistoryRepository
@@ -24,16 +26,22 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
-enum class GeneratorKind(val label: String) {
-    ITEM("Magic Item"),
-    LOCATION("Geographic Location"),
-    SITE("Adventure Site"),
-    CREATURE("Monstrous Creature"),
-    ADVENTURE("Full Adventure");
+enum class GeneratorKind(
+    val label: String,
+    @DrawableRes val iconRes: Int,
+) {
+    ITEM("Magic Item", R.drawable.ic_category_item),
+    LOCATION("Geographic Location", R.drawable.ic_category_location),
+    SITE("Adventure Site", R.drawable.ic_category_site),
+    CREATURE("Monstrous Creature", R.drawable.ic_category_creature),
+    ADVENTURE("Full Adventure", R.drawable.ic_category_adventure);
 
     companion object {
+        fun fromNameOrNull(name: String): GeneratorKind? =
+            runCatching { valueOf(name) }.getOrNull()
+
         fun displayLabel(name: String): String =
-            runCatching { valueOf(name).label }.getOrDefault(name)
+            fromNameOrNull(name)?.label ?: name
     }
 }
 
@@ -47,6 +55,8 @@ data class GeneratorOutput(
     val kind: GeneratorKind,
     val text: String,
     val savedId: Long? = null,
+    val baseWord: String = "",
+    val materialChoice: Int = 0,
 ) {
     val isSaved: Boolean get() = savedId != null
 }
@@ -71,6 +81,8 @@ class AdventureViewModel(
 
     private var loadedLore: Lore? = initialLore
     private var isSaving: Boolean = false
+    private val sessionRolls = mutableListOf<GeneratorOutput>()
+    private var sessionIndex: Int = -1
 
     private val _loreState = MutableStateFlow<LoreLoadState>(
         if (initialLore != null) LoreLoadState.Ready else LoreLoadState.Loading,
@@ -79,6 +91,12 @@ class AdventureViewModel(
 
     private val _output = MutableStateFlow<GeneratorOutput?>(null)
     val output: StateFlow<GeneratorOutput?> = _output.asStateFlow()
+
+    private val _canGoBack = MutableStateFlow(false)
+    val canGoBack: StateFlow<Boolean> = _canGoBack.asStateFlow()
+
+    private val _canGoForward = MutableStateFlow(false)
+    val canGoForward: StateFlow<Boolean> = _canGoForward.asStateFlow()
 
     val savedHistory: StateFlow<List<HistoryEntity>> = history.observeAll()
         .stateIn(
@@ -116,18 +134,52 @@ class AdventureViewModel(
 
     fun generate(kind: GeneratorKind, base: String = "", materialChoice: Int = 0) {
         val lore = loadedLore ?: return
+        val cleanBase = if (kind == GeneratorKind.ADVENTURE) "" else base.trim()
         val text = when (kind) {
-            GeneratorKind.ITEM -> createItem(rng, lore, base, materialChoice = materialChoice)
-            GeneratorKind.LOCATION -> createLocation(rng, lore, base)
-            GeneratorKind.SITE -> createSite(rng, lore, base).final
-            GeneratorKind.CREATURE -> createCreature(rng, lore, base)
+            GeneratorKind.ITEM -> createItem(rng, lore, cleanBase, materialChoice = materialChoice)
+            GeneratorKind.LOCATION -> createLocation(rng, lore, cleanBase)
+            GeneratorKind.SITE -> createSite(rng, lore, cleanBase).final
+            GeneratorKind.CREATURE -> createCreature(rng, lore, cleanBase)
             GeneratorKind.ADVENTURE -> createAdventure(rng, lore)
         }
-        _output.value = GeneratorOutput(kind, text)
+        val entry = GeneratorOutput(
+            kind = kind,
+            text = text,
+            baseWord = cleanBase,
+            materialChoice = materialChoice,
+        )
+        if (sessionIndex < sessionRolls.lastIndex) {
+            sessionRolls.subList(sessionIndex + 1, sessionRolls.size).clear()
+        }
+        sessionRolls.add(entry)
+        if (sessionRolls.size > MAX_SESSION_ROLLS) {
+            sessionRolls.removeAt(0)
+        }
+        sessionIndex = sessionRolls.lastIndex
+        publishSessionState()
+    }
+
+    fun reroll() {
+        val current = _output.value ?: return
+        generate(current.kind, current.baseWord, current.materialChoice)
+    }
+
+    fun previousRoll() {
+        if (sessionIndex <= 0) return
+        sessionIndex--
+        publishSessionState()
+    }
+
+    fun nextRoll() {
+        if (sessionIndex < 0 || sessionIndex >= sessionRolls.lastIndex) return
+        sessionIndex++
+        publishSessionState()
     }
 
     fun clear() {
-        _output.value = null
+        sessionRolls.clear()
+        sessionIndex = -1
+        publishSessionState()
     }
 
     fun saveCurrent() {
@@ -137,8 +189,13 @@ class AdventureViewModel(
         viewModelScope.launch {
             try {
                 val id = history.save(kind = current.kind.name, text = current.text)
+                val updated = current.copy(savedId = id)
+                val idx = sessionRolls.indexOf(current)
+                if (idx >= 0) {
+                    sessionRolls[idx] = updated
+                }
                 if (_output.value == current) {
-                    _output.value = current.copy(savedId = id)
+                    _output.value = updated
                 }
             } finally {
                 isSaving = false
@@ -149,6 +206,11 @@ class AdventureViewModel(
     fun deleteHistoryEntry(id: Long) {
         viewModelScope.launch {
             history.delete(id)
+            for (i in sessionRolls.indices) {
+                if (sessionRolls[i].savedId == id) {
+                    sessionRolls[i] = sessionRolls[i].copy(savedId = null)
+                }
+            }
             val current = _output.value
             if (current != null && current.savedId == id) {
                 _output.value = current.copy(savedId = null)
@@ -156,9 +218,36 @@ class AdventureViewModel(
         }
     }
 
+    fun restoreHistoryEntry(entry: HistoryEntity) {
+        viewModelScope.launch {
+            val newId = history.save(
+                kind = entry.kind,
+                text = entry.text,
+                generatedAt = entry.generatedAt,
+            )
+            for (i in sessionRolls.indices) {
+                val roll = sessionRolls[i]
+                if (!roll.isSaved && roll.kind.name == entry.kind && roll.text == entry.text) {
+                    sessionRolls[i] = roll.copy(savedId = newId)
+                }
+            }
+            val current = _output.value
+            if (current != null && !current.isSaved &&
+                current.kind.name == entry.kind && current.text == entry.text
+            ) {
+                _output.value = current.copy(savedId = newId)
+            }
+        }
+    }
+
     fun clearAllHistory() {
         viewModelScope.launch {
             history.clearAll()
+            for (i in sessionRolls.indices) {
+                if (sessionRolls[i].savedId != null) {
+                    sessionRolls[i] = sessionRolls[i].copy(savedId = null)
+                }
+            }
             val current = _output.value
             if (current != null && current.savedId != null) {
                 _output.value = current.copy(savedId = null)
@@ -166,7 +255,15 @@ class AdventureViewModel(
         }
     }
 
+    private fun publishSessionState() {
+        _output.value = sessionRolls.getOrNull(sessionIndex)
+        _canGoBack.value = sessionIndex > 0
+        _canGoForward.value = sessionIndex in 0 until sessionRolls.lastIndex
+    }
+
     companion object {
+        private const val MAX_SESSION_ROLLS = 50
+
         fun factory(context: Context): ViewModelProvider.Factory {
             val appContext = context.applicationContext
             return viewModelFactory {

@@ -175,4 +175,26 @@ class GeneratorsTest {
         assertTrue(createSetup(rng, sampleLore, "person").isNotEmpty())
         assertTrue(createAdventure(rng, sampleLore).isNotEmpty())
     }
+
+    @Test
+    fun `createAdventure capitalizes belief sentence avoids double spaces and avoids repeated belief`() {
+        val multiBeliefLore = sampleLore + mapOf(
+            "belief_list" to listOf("it is said", "rumors say"),
+        )
+        val rng = Random(42)
+        repeat(50) {
+            val adventure = createAdventure(rng, multiBeliefLore)
+            assertFalse("unexpected double space in: $adventure", "  " in adventure)
+            assertTrue(
+                "expected capitalized belief sentence in: $adventure",
+                ". It is said that " in adventure || ". Rumors say that " in adventure,
+            )
+            // When two beliefs exist, item belief and creature belief should not repeat.
+            if (". It is said that " in adventure) {
+                assertTrue("expected distinct creature belief in: $adventure", "that rumors say that " in adventure)
+            } else {
+                assertTrue("expected distinct creature belief in: $adventure", "that it is said that " in adventure)
+            }
+        }
+    }
 }

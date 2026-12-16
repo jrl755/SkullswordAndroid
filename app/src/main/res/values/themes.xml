@@ -1,3 +1,12 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Theme.Skullsword" parent="android:Theme.Material.Light.NoActionBar" />
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Skullsword" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FAF6EE</item>
+    </style>
+
+    <style name="Theme.Skullsword.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#1A1B2E</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.Skullsword</item>
+    </style>
 </resources>

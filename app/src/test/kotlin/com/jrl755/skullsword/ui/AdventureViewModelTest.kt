@@ -216,4 +216,74 @@ class AdventureViewModelTest {
         val formatted = formatTimestamp(millis, zoneId = ZoneId.of("UTC"), locale = Locale.US)
         assertEquals("May 12, 2026 3:30 PM", formatted)
     }
+
+    @Test
+    fun `session roll history supports back forward and truncates forward stack on new roll`() {
+        val (vm, _) = newViewModel()
+        assertFalse(vm.canGoBack.value)
+        assertFalse(vm.canGoForward.value)
+
+        vm.generate(GeneratorKind.ITEM)
+        val first = vm.output.value
+        assertFalse(vm.canGoBack.value)
+
+        vm.generate(GeneratorKind.CREATURE, base = "Dragon")
+        val second = vm.output.value
+        assertTrue(vm.canGoBack.value)
+        assertFalse(vm.canGoForward.value)
+
+        vm.previousRoll()
+        assertEquals(first, vm.output.value)
+        assertFalse(vm.canGoBack.value)
+        assertTrue(vm.canGoForward.value)
+
+        vm.nextRoll()
+        assertEquals(second, vm.output.value)
+        assertTrue(vm.canGoBack.value)
+        assertFalse(vm.canGoForward.value)
+
+        // Going back then generating a new roll discards forward history.
+        vm.previousRoll()
+        vm.generate(GeneratorKind.SITE)
+        assertEquals(GeneratorKind.SITE, vm.output.value?.kind)
+        assertTrue(vm.canGoBack.value)
+        assertFalse(vm.canGoForward.value)
+    }
+
+    @Test
+    fun `reroll generates a fresh prompt with the same kind and base word`() {
+        val (vm, _) = newViewModel()
+        vm.generate(GeneratorKind.CREATURE, base = "Wyvern")
+        val first = vm.output.value!!
+        vm.reroll()
+        val second = vm.output.value!!
+        assertEquals(GeneratorKind.CREATURE, second.kind)
+        assertEquals("Wyvern", second.baseWord)
+        assertTrue("Wyvern" in second.text)
+        assertTrue(vm.canGoBack.value)
+        assertEquals(first.kind, second.kind)
+    }
+
+    @Test
+    fun `restoreHistoryEntry reinserts deleted entry and re-links saved state`() = runTest {
+        val (vm, _) = newViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.savedHistory.collect {}
+        }
+
+        vm.generate(GeneratorKind.ITEM)
+        vm.saveCurrent()
+        val savedEntry = vm.savedHistory.value.single()
+        assertTrue(vm.output.value!!.isSaved)
+
+        vm.deleteHistoryEntry(savedEntry.id)
+        assertTrue(vm.savedHistory.value.isEmpty())
+        assertFalse(vm.output.value!!.isSaved)
+
+        vm.restoreHistoryEntry(savedEntry)
+        assertEquals(1, vm.savedHistory.value.size)
+        assertEquals(savedEntry.text, vm.savedHistory.value.single().text)
+        assertEquals(savedEntry.generatedAt, vm.savedHistory.value.single().generatedAt)
+        assertTrue(vm.output.value!!.isSaved)
+    }
 }

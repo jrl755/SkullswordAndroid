@@ -6,19 +6,20 @@ import android.content.pm.ActivityInfo
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.jrl755.skullsword.FakeHistoryDao
 import com.jrl755.skullsword.SkullswordApp
-import com.jrl755.skullsword.SkullswordTheme
 import com.jrl755.skullsword.data.HistoryRepository
 import com.jrl755.skullsword.sampleLore
+import com.jrl755.skullsword.ui.theme.SkullswordTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -64,7 +65,7 @@ class GeneratorAndHistoryScreenTest {
     }
 
     @Test
-    fun `tapping Geographic Location renders output card starting with The`() {
+    fun `tapping Geographic Location renders output card above the fold starting with The`() {
         val (vm, _) = newViewModel()
         composeRule.setContent {
             SkullswordTheme {
@@ -72,14 +73,16 @@ class GeneratorAndHistoryScreenTest {
             }
         }
 
+        composeRule.onNodeWithTag("empty_output_card").assertIsDisplayed()
         composeRule.onNodeWithText("Geographic Location").performClick()
 
-        composeRule.onNodeWithTag("output_card").performScrollTo().assertIsDisplayed()
+        // Output card should be visible without scrolling thanks to compact 2x2 grid.
+        composeRule.onNodeWithTag("output_card").assertIsDisplayed()
         composeRule.onNodeWithTag("output_text").assertTextContains("The ", substring = true)
     }
 
     @Test
-    fun `entering base word and tapping Monstrous Creature uses base word`() {
+    fun `entering and clearing base word works and Monstrous Creature uses base word`() {
         val (vm, _) = newViewModel()
         composeRule.setContent {
             SkullswordTheme {
@@ -89,12 +92,34 @@ class GeneratorAndHistoryScreenTest {
 
         composeRule.onNodeWithTag("base_word_input").performTextInput("Dragon")
         composeRule.onNodeWithText("Monstrous Creature").performClick()
-
         composeRule.onNodeWithTag("output_text").assertTextContains("Dragon", substring = true)
+
+        composeRule.onNodeWithContentDescription("Clear base word").performClick()
+        composeRule.onNode(hasText("Monstrous Creature") and hasClickAction()).performClick()
+        composeRule.onNodeWithTag("output_text").assertTextContains("Ctype", substring = true)
     }
 
     @Test
-    fun `saving from Generator tab appears on History tab and can be deleted`() {
+    fun `previous and next roll controls navigate session rolls`() {
+        val (vm, _) = newViewModel()
+        composeRule.setContent {
+            SkullswordTheme {
+                GeneratorScreen(viewModel = vm)
+            }
+        }
+
+        composeRule.onNodeWithText("Magic Item").performClick()
+        composeRule.onNodeWithText("Adventure Site").performClick()
+
+        composeRule.onNodeWithContentDescription("Previous roll").performClick()
+        assertEquals(GeneratorKind.ITEM, vm.output.value?.kind)
+
+        composeRule.onNodeWithContentDescription("Next roll").performClick()
+        assertEquals(GeneratorKind.SITE, vm.output.value?.kind)
+    }
+
+    @Test
+    fun `saving from Generator tab appears on History tab and delete supports Undo`() {
         val (vm, _) = newViewModel()
         composeRule.setContent {
             SkullswordTheme {
@@ -104,7 +129,6 @@ class GeneratorAndHistoryScreenTest {
 
         // Generate and save once (plus verify second tap does not duplicate).
         composeRule.onNodeWithText("Magic Item").performClick()
-        composeRule.onNodeWithTag("output_card").performScrollTo()
         composeRule.onNodeWithContentDescription("Save to history").performClick()
         composeRule.onNodeWithContentDescription("Saved to history").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Saved to history").performClick()
@@ -115,9 +139,12 @@ class GeneratorAndHistoryScreenTest {
         composeRule.onNodeWithText("Magic Item").assertIsDisplayed()
         assertEquals(1, vm.savedHistory.value.size)
 
-        // Delete the entry and verify empty state returns.
+        // Delete the entry, verify empty state, then tap Undo to restore.
         composeRule.onNodeWithContentDescription("Delete").performClick()
         composeRule.onNodeWithText("No saved adventures yet.").assertIsDisplayed()
+        composeRule.onNodeWithText("Undo").performClick()
+        composeRule.onNodeWithText("Saved Adventures (1)").assertIsDisplayed()
+        assertEquals(1, vm.savedHistory.value.size)
     }
 
     @Test

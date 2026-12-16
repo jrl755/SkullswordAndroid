@@ -63,7 +63,7 @@ fun createSetup(rng: Random, lore: Lore, localPerson: String): String {
         "$weeks weeks"
     }
     val direction = lore.getValue("direction_list").pickTrimmed(rng)
-    return "On $dayDescription $dayTime you $howMet $personDescription $localPerson $meeting.  " +
+    return "On $dayDescription $dayTime you $howMet $personDescription $localPerson $meeting. " +
         "The $localPerson $howTell that $travelTime $howTravel to the $direction, $proximity "
 }
 
@@ -195,14 +195,23 @@ fun createAdventure(rng: Random, lore: Lore): String {
     val newLocation = createLocation(rng, lore)
     val newSitePlacement = lore.getValue("placement_list").pickTrimmed(rng)
     val site = createSite(rng, lore)
-    val newItemBelief = lore.getValue("belief_list").pickTrimmed(rng)
+    val beliefList = lore.getValue("belief_list")
+    val newItemBelief = beliefList.pickTrimmed(rng)
+    val itemBeliefSentence = newItemBelief.replaceFirstChar(Char::uppercaseChar)
     val newItemPlacement = site.inClause + " " + lore.getValue("placement_list2").pickTrimmed(rng)
     val newItem = createItem(rng, lore)
     val newWarning = lore.getValue("warning_list").pickTrimmed(rng)
-    val newCreatureBelief = lore.getValue("belief_list").pickTrimmed(rng)
+    val distinctCreatureBeliefs = beliefList.filterNot {
+        it.trim().equals(newItemBelief, ignoreCase = true)
+    }
+    val newCreatureBelief = if (distinctCreatureBeliefs.isNotEmpty()) {
+        distinctCreatureBeliefs.pickTrimmed(rng)
+    } else {
+        beliefList.pickTrimmed(rng)
+    }
     val newCreature = createCreature(rng, lore)
     val newDwelling = lore.getValue("dwelling_list").pickTrimmed(rng)
-    return newSetup + newLocation + " " + newSitePlacement + " " + site.final + ". " +
-        newItemBelief + " that " + newItemPlacement + " " + newItem + ".  But beware, for the " +
-        newPerson + " " + newWarning + " you that " + newCreatureBelief + " that " + newCreature + " " + newDwelling + "!"
+    return "$newSetup$newLocation $newSitePlacement ${site.final}. " +
+        "$itemBeliefSentence that $newItemPlacement $newItem. " +
+        "But beware, for the $newPerson $newWarning you that $newCreatureBelief that $newCreature $newDwelling!"
 }
