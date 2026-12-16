@@ -5,7 +5,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -101,6 +100,34 @@ fun HistoryScreen(
     val exportTargets = visibleSelectedEntries.ifEmpty { filteredHistory }
     val hasActiveFilter = searchQuery.isNotBlank() || selectedKind != null
 
+    val exportSubject = stringResource(R.string.share_export_subject)
+
+    if (showExportMenu && exportTargets.isNotEmpty()) {
+        val subject = if (exportTargets.size == 1) {
+            GeneratorKind.displayLabel(exportTargets.single().kind)
+        } else {
+            exportSubject
+        }
+        ExportBottomSheet(
+            onDismissRequest = { showExportMenu = false },
+            onTextMessage = {
+                exportDispatcher.sendTextMessage(formatHistoryAsMarkdown(exportTargets))
+            },
+            onEmail = {
+                exportDispatcher.sendEmail(subject, formatHistoryAsMarkdown(exportTargets))
+            },
+            onSaveToDrive = {
+                exportDispatcher.saveToDriveOrFiles(
+                    "skullsword-adventures.md",
+                    formatHistoryAsMarkdown(exportTargets),
+                )
+            },
+            onQuickShare = {
+                exportDispatcher.sendQuickShare(subject, formatHistoryAsMarkdown(exportTargets))
+            },
+        )
+    }
+
     if (showClearConfirm) {
         val clearedMsg = stringResource(R.string.snackbar_history_cleared)
         AlertDialog(
@@ -138,7 +165,6 @@ fun HistoryScreen(
             val copiedMsg = stringResource(R.string.snackbar_copied)
             val deletedMsg = stringResource(R.string.snackbar_deleted)
             val noteSavedMsg = stringResource(R.string.snackbar_note_saved)
-            val exportSubject = stringResource(R.string.share_export_subject)
             val undoLabel = stringResource(R.string.action_undo)
 
             Column(
@@ -207,46 +233,18 @@ fun HistoryScreen(
                         modifier = Modifier.weight(1f),
                     )
                     if (exportTargets.isNotEmpty()) {
-                        Box {
-                            TextButton(
-                                modifier = Modifier.testTag("history_export_button"),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                                onClick = { showExportMenu = true },
-                            ) {
-                                Icon(
-                                    Icons.Filled.Share,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text(stringResource(R.string.action_export))
-                            }
-                            ExportDropdownMenu(
-                                expanded = showExportMenu,
-                                onDismissRequest = { showExportMenu = false },
-                                onTextMessage = {
-                                    exportDispatcher.sendTextMessage(
-                                        formatHistoryAsMarkdown(exportTargets),
-                                    )
-                                },
-                                onEmail = {
-                                    val subject = if (exportTargets.size == 1) {
-                                        GeneratorKind.displayLabel(exportTargets.single().kind)
-                                    } else {
-                                        exportSubject
-                                    }
-                                    exportDispatcher.sendEmail(
-                                        subject,
-                                        formatHistoryAsMarkdown(exportTargets),
-                                    )
-                                },
-                                onSaveToDrive = {
-                                    exportDispatcher.saveToDriveOrFiles(
-                                        "skullsword-adventures.md",
-                                        formatHistoryAsMarkdown(exportTargets),
-                                    )
-                                },
+                        TextButton(
+                            modifier = Modifier.testTag("history_export_button"),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                            onClick = { showExportMenu = true },
+                        ) {
+                            Icon(
+                                Icons.Filled.Share,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
                             )
+                            Spacer(Modifier.width(4.dp))
+                            Text(stringResource(R.string.action_share))
                         }
                         TextButton(
                             modifier = Modifier.testTag("history_copy_button"),

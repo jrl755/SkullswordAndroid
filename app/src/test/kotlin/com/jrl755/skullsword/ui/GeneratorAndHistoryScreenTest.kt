@@ -119,7 +119,7 @@ class GeneratorAndHistoryScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Magic Item").performClick()
+        composeRule.onNodeWithText("Item of Mystery").performClick()
         composeRule.onNodeWithText("Adventure Site").performClick()
 
         composeRule.onNodeWithContentDescription("Previous roll").performClick()
@@ -138,8 +138,11 @@ class GeneratorAndHistoryScreenTest {
             }
         }
 
+        // Sword banner replaces the text title on the Generator tab.
+        composeRule.onNodeWithTag("skullsword_banner").assertIsDisplayed()
+
         // Generate and save once (plus verify second tap does not duplicate).
-        composeRule.onNodeWithText("Magic Item").performClick()
+        composeRule.onNodeWithText("Item of Mystery").performClick()
         val savedText = vm.output.value!!.text
         composeRule.onNodeWithContentDescription("Save to history").performClick()
         composeRule.onNodeWithContentDescription("Saved to history").assertIsDisplayed()
@@ -192,7 +195,7 @@ class GeneratorAndHistoryScreenTest {
         composeRule.onNodeWithTag("base_word_input").performTextInput("Cloak")
         composeRule.onNodeWithTag("material_picker_row").assertIsDisplayed()
         composeRule.onNodeWithText("Soft").performClick()
-        composeRule.onNode(hasText("Magic Item") and hasClickAction()).performClick()
+        composeRule.onNode(hasText("Item of Mystery") and hasClickAction()).performClick()
 
         val text = vm.output.value?.text ?: ""
         assertEquals(true, "Cloak" in text)
@@ -209,7 +212,7 @@ class GeneratorAndHistoryScreenTest {
         }
 
         composeRule.onNodeWithText("Roll 5").performClick()
-        composeRule.onNode(hasText("Magic Item") and hasClickAction()).performClick()
+        composeRule.onNode(hasText("Item of Mystery") and hasClickAction()).performClick()
 
         composeRule.onNodeWithTag("batch_output_card").assertIsDisplayed()
         composeRule.onNodeWithTag("output_action_toolbar").assertIsDisplayed()
@@ -270,7 +273,7 @@ class GeneratorAndHistoryScreenTest {
         composeRule.onNodeWithText("Saved Adventures (2)").assertIsDisplayed()
 
         // Filter by category chip.
-        composeRule.onNode(hasText("Magic Item") and isSelectable()).performClick()
+        composeRule.onNode(hasText("Item of Mystery") and isSelectable()).performClick()
         composeRule.onNodeWithText("Showing 1 of 2").assertIsDisplayed()
 
         // Search for non-matching term shows empty filter state and Clear filters resets.
@@ -362,14 +365,15 @@ class GeneratorAndHistoryScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Magic Item").performClick()
+        composeRule.onNodeWithText("Item of Mystery").performClick()
         val expectedText = vm.output.value!!.text
 
-        // Open Share menu and verify all three options, then launch Save to Drive / Files.
+        // Open Share bottom sheet and verify all four options, then launch Save to Drive / Files.
         composeRule.onNodeWithContentDescription("Share").performClick()
         composeRule.onNodeWithTag("export_option_sms").assertIsDisplayed()
         composeRule.onNodeWithTag("export_option_email").assertIsDisplayed()
         composeRule.onNodeWithTag("export_option_drive").assertIsDisplayed()
+        composeRule.onNodeWithTag("export_option_quick_share").assertIsDisplayed()
         composeRule.onNodeWithTag("export_option_drive").performClick()
 
         val app = ApplicationProvider.getApplicationContext<Application>()
@@ -378,6 +382,16 @@ class GeneratorAndHistoryScreenTest {
         assertEquals(Intent.ACTION_CREATE_DOCUMENT, createDocIntent.action)
         assertEquals("text/plain", createDocIntent.type)
         assertEquals("skullsword-item.txt", createDocIntent.getStringExtra(Intent.EXTRA_TITLE))
+
+        // Test Quick Share option launches share intent.
+        composeRule.onNodeWithContentDescription("Share").performClick()
+        composeRule.onNodeWithTag("export_option_quick_share").performClick()
+        val quickShareIntent = Shadows.shadowOf(app).nextStartedActivity
+        assertNotNull("expected Quick Share intent", quickShareIntent)
+        assertTrue(
+            "expected ACTION_SEND or ACTION_CHOOSER, got ${quickShareIntent.action}",
+            quickShareIntent.action == Intent.ACTION_SEND || quickShareIntent.action == Intent.ACTION_CHOOSER,
+        )
 
         // Also test Text message from Generator.
         composeRule.onNodeWithContentDescription("Share").performClick()

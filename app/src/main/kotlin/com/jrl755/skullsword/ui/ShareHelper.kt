@@ -1,6 +1,7 @@
 package com.jrl755.skullsword.ui
 
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -8,6 +9,39 @@ import com.jrl755.skullsword.R
 import com.jrl755.skullsword.data.HistoryEntity
 import java.time.ZoneId
 import java.util.Locale
+
+internal fun buildQuickShareIntent(context: Context, subject: String, body: String): Intent {
+    val baseSend = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_SUBJECT, subject)
+        putExtra(Intent.EXTRA_TEXT, body)
+    }
+    val candidates = context.packageManager.queryIntentActivities(baseSend, 0)
+    val quickShareMatch = candidates.firstOrNull { info ->
+        val pkg = info.activityInfo.packageName.lowercase()
+        val cls = info.activityInfo.name.lowercase()
+        (pkg == "com.google.android.gms" && ("nearby" in cls || "quickshare" in cls || "sharing" in cls)) ||
+            pkg == "com.samsung.android.app.sharelive"
+    }
+    return if (quickShareMatch != null) {
+        Intent(baseSend).apply {
+            component = ComponentName(
+                quickShareMatch.activityInfo.packageName,
+                quickShareMatch.activityInfo.name,
+            )
+        }
+    } else {
+        Intent.createChooser(baseSend, context.getString(R.string.action_quick_share))
+    }
+}
+
+internal fun quickShareAdventureText(context: Context, subject: String, body: String): Boolean =
+    try {
+        context.startActivity(buildQuickShareIntent(context, subject, body))
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    }
 
 /**
  * Builds an email-only intent (`ACTION_SENDTO` with `mailto:`) so Android routes

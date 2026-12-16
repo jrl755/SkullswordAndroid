@@ -193,7 +193,7 @@ enum class AdventureSlot(val label: String) {
     HOOK("Hook & Patron"),
     LOCATION("Location"),
     SITE("Adventure Site"),
-    ITEM("Magic Item"),
+    ITEM("Item of Mystery"),
     CREATURE("Monstrous Guardian"),
 }
 

@@ -407,7 +407,7 @@ class AdventureViewModelTest {
             locale = Locale.US,
         )
         assertTrue(md.startsWith("# Skullsword Saved Adventures"))
-        assertTrue("## Magic Item — May 12, 2026 3:30 PM" in md)
+        assertTrue("## Item of Mystery — May 12, 2026 3:30 PM" in md)
         assertTrue("The Iron Blade" in md)
         assertTrue("> Note: Boss loot" in md)
         assertTrue("## Monstrous Creature — May 12, 2026 3:30 PM" in md)

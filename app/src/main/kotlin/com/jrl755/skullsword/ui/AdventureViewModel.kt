@@ -33,7 +33,7 @@ enum class GeneratorKind(
     val label: String,
     @get:DrawableRes val iconRes: Int,
 ) {
-    ITEM("Magic Item", R.drawable.ic_category_item),
+    ITEM("Item of Mystery", R.drawable.ic_category_item),
     LOCATION("Geographic Location", R.drawable.ic_category_location),
     SITE("Adventure Site", R.drawable.ic_category_site),
     CREATURE("Monstrous Creature", R.drawable.ic_category_creature),

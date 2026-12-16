@@ -9,7 +9,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -333,6 +332,12 @@ fun GeneratorScreen(
                                 texts.joinToString("\n\n"),
                             )
                         },
+                        onQuickShareSelected = { texts ->
+                            exportDispatcher.sendQuickShare(
+                                result.kind.label,
+                                texts.joinToString("\n\n"),
+                            )
+                        },
                     )
                     else -> SingleOutputCard(
                         result = result,
@@ -377,6 +382,9 @@ fun GeneratorScreen(
                             val slug = result.kind.name.lowercase()
                             exportDispatcher.saveToDriveOrFiles("skullsword-$slug.txt", result.text)
                         },
+                        onQuickShare = {
+                            exportDispatcher.sendQuickShare(result.kind.label, result.text)
+                        },
                     )
                 }
             }
@@ -418,8 +426,19 @@ private fun OutputActionToolbar(
     onTextMessage: () -> Unit,
     onEmail: () -> Unit,
     onSaveToDrive: () -> Unit,
+    onQuickShare: () -> Unit,
 ) {
-    var showShareMenu by remember { mutableStateOf(false) }
+    var showShareSheet by remember { mutableStateOf(false) }
+
+    if (showShareSheet) {
+        ExportBottomSheet(
+            onDismissRequest = { showShareSheet = false },
+            onTextMessage = onTextMessage,
+            onEmail = onEmail,
+            onSaveToDrive = onSaveToDrive,
+            onQuickShare = onQuickShare,
+        )
+    }
 
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("output_action_toolbar"),
@@ -458,22 +477,13 @@ private fun OutputActionToolbar(
                 onClick = onSave,
             )
         }
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            ToolbarVectorButton(
-                icon = Icons.Filled.Share,
-                label = stringResource(R.string.action_share),
-                contentDescription = stringResource(R.string.cd_share),
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { showShareMenu = true },
-            )
-            ExportDropdownMenu(
-                expanded = showShareMenu,
-                onDismissRequest = { showShareMenu = false },
-                onTextMessage = onTextMessage,
-                onEmail = onEmail,
-                onSaveToDrive = onSaveToDrive,
-            )
-        }
+        ToolbarVectorButton(
+            icon = Icons.Filled.Share,
+            label = stringResource(R.string.action_share),
+            contentDescription = stringResource(R.string.cd_share),
+            modifier = Modifier.weight(1f),
+            onClick = { showShareSheet = true },
+        )
     }
 }
 
@@ -566,6 +576,7 @@ private fun SingleOutputCard(
     onTextMessage: () -> Unit,
     onEmail: () -> Unit,
     onSaveToDrive: () -> Unit,
+    onQuickShare: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth().testTag("output_card"),
@@ -592,6 +603,7 @@ private fun SingleOutputCard(
                 onTextMessage = onTextMessage,
                 onEmail = onEmail,
                 onSaveToDrive = onSaveToDrive,
+                onQuickShare = onQuickShare,
             )
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -727,6 +739,7 @@ private fun BatchOutputCard(
     onTextMessageSelected: (List<String>) -> Unit,
     onEmailSelected: (List<String>) -> Unit,
     onSaveToDriveSelected: (List<String>) -> Unit,
+    onQuickShareSelected: (List<String>) -> Unit,
 ) {
     var selectedIndices by remember(result.kind, result.text) {
         mutableStateOf(emptySet<Int>())
@@ -765,6 +778,7 @@ private fun BatchOutputCard(
                 onTextMessage = { onTextMessageSelected(activeTexts()) },
                 onEmail = { onEmailSelected(activeTexts()) },
                 onSaveToDrive = { onSaveToDriveSelected(activeTexts()) },
+                onQuickShare = { onQuickShareSelected(activeTexts()) },
             )
 
             Row(

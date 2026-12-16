@@ -57,8 +57,10 @@
     <string name="history_count_header">Saved Adventures (%1$d)</string>
     <string name="history_filtered_header">Showing %1$d of %2$d</string>
     <string name="action_email">Email</string>
-    <string name="action_text_message">Text message</string>
-    <string name="action_save_to_drive">Save to Drive / Files</string>
+    <string name="action_text_message">Text</string>
+    <string name="action_save_to_drive">Drive</string>
+    <string name="action_quick_share">Quick Share</string>
+    <string name="export_sheet_title">Share</string>
     <string name="action_export">Export</string>
     <string name="action_clear_all">Clear all</string>
     <string name="action_clear_filters">Clear filters</string>
