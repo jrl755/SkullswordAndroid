@@ -1,22 +1,69 @@
 package com.jrl755.skullsword.ui
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import com.jrl755.skullsword.R
 import com.jrl755.skullsword.data.HistoryEntity
 import java.time.ZoneId
 import java.util.Locale
 
-internal fun shareAdventureText(context: Context, subject: String, text: String) {
-    val intent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
+/**
+ * Builds an email-only intent (`ACTION_SENDTO` with `mailto:`) so Android routes
+ * exclusively to email clients rather than browsers or generic share targets.
+ */
+internal fun buildEmailIntent(subject: String, body: String): Intent =
+    Intent(Intent.ACTION_SENDTO).apply {
+        data = Uri.parse("mailto:")
         putExtra(Intent.EXTRA_SUBJECT, subject)
-        putExtra(Intent.EXTRA_TEXT, text)
+        putExtra(Intent.EXTRA_TEXT, body)
     }
-    context.startActivity(
-        Intent.createChooser(intent, context.getString(R.string.share_chooser_title)),
-    )
-}
+
+/**
+ * Builds an SMS/text-messaging intent (`ACTION_SENDTO` with `smsto:`) so Android
+ * routes directly to the user's messaging app with [body] prefilled.
+ */
+internal fun buildSmsIntent(body: String): Intent =
+    Intent(Intent.ACTION_SENDTO).apply {
+        data = Uri.parse("smsto:")
+        putExtra("sms_body", body)
+    }
+
+/**
+ * Launches the user's email client with [subject] and [body].
+ * Returns true if an email client handled the intent, or false if none is installed.
+ */
+internal fun emailAdventureText(context: Context, subject: String, body: String): Boolean =
+    try {
+        context.startActivity(buildEmailIntent(subject, body))
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    }
+
+/**
+ * Launches the user's SMS / text messaging app with [body] prefilled.
+ * Returns true if a messaging app handled the intent, or false if none is installed.
+ */
+internal fun textAdventureMessage(context: Context, body: String): Boolean =
+    try {
+        context.startActivity(buildSmsIntent(body))
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    }
+
+/**
+ * Writes [content] as UTF-8 text to a Storage Access Framework document [uri]
+ * (e.g., Google Drive or local Files selected via CreateDocument).
+ */
+internal fun writeExportToUri(context: Context, uri: Uri, content: String): Result<Unit> =
+    runCatching {
+        context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { writer ->
+            writer.write(content)
+        } ?: error("Unable to open destination file")
+    }
 
 internal fun formatHistoryAsMarkdown(
     entries: List<HistoryEntity>,
@@ -37,11 +84,16 @@ internal fun formatHistoryAsMarkdown(
     }
 }.trimEnd()
 
-internal fun shareHistoryMarkdown(context: Context, entries: List<HistoryEntity>) {
-    if (entries.isEmpty()) return
-    shareAdventureText(
+internal fun emailHistoryMarkdown(context: Context, entries: List<HistoryEntity>): Boolean {
+    if (entries.isEmpty()) return false
+    val subject = if (entries.size == 1) {
+        GeneratorKind.displayLabel(entries.single().kind)
+    } else {
+        context.getString(R.string.share_export_subject)
+    }
+    return emailAdventureText(
         context = context,
-        subject = context.getString(R.string.share_export_subject),
-        text = formatHistoryAsMarkdown(entries),
+        subject = subject,
+        body = formatHistoryAsMarkdown(entries),
     )
 }

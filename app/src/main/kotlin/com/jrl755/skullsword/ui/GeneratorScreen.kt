@@ -6,8 +6,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -34,6 +37,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -46,13 +50,18 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -61,6 +70,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -92,10 +103,12 @@ fun GeneratorScreen(
     val haptics = LocalHapticFeedback.current
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
+    val exportDispatcher = rememberExportDispatcher(onShowMessage = onShowMessage)
     val copiedMsg = stringResource(R.string.snackbar_copied)
     val savedMsg = stringResource(R.string.snackbar_saved)
     val alreadySavedMsg = stringResource(R.string.snackbar_already_saved)
     val unlockToRerollMsg = stringResource(R.string.snackbar_unlock_to_reroll)
+    val selectToSaveMsg = stringResource(R.string.snackbar_select_to_save)
 
     fun roll(kind: GeneratorKind) {
         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -277,22 +290,48 @@ fun GeneratorScreen(
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             viewModel.reroll()
                         },
-                        onCopyText = { text ->
-                            clipboard.setText(AnnotatedString(text))
-                            onShowMessage(copiedMsg)
-                        },
-                        onSaveItem = { index ->
-                            val item = result.batchItems.getOrNull(index) ?: return@BatchOutputCard
-                            if (item.isSaved) {
-                                onShowMessage(alreadySavedMsg)
+                        onCopySelected = { texts ->
+                            val joined = texts.joinToString("\n\n")
+                            clipboard.setText(AnnotatedString(joined))
+                            val msg = if (texts.size > 1) {
+                                context.getString(R.string.snackbar_copied_count, texts.size)
                             } else {
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                viewModel.saveBatchItem(index)
-                                onShowMessage(savedMsg)
+                                copiedMsg
+                            }
+                            onShowMessage(msg)
+                        },
+                        onSaveSelected = { indices ->
+                            if (indices.isEmpty()) {
+                                onShowMessage(selectToSaveMsg)
+                            } else {
+                                val newlySaved = viewModel.saveBatchItems(indices)
+                                when {
+                                    newlySaved == 0 -> onShowMessage(alreadySavedMsg)
+                                    newlySaved == 1 -> {
+                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        onShowMessage(savedMsg)
+                                    }
+                                    else -> {
+                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        onShowMessage(
+                                            context.getString(R.string.snackbar_saved_count, newlySaved),
+                                        )
+                                    }
+                                }
                             }
                         },
-                        onShareText = { text ->
-                            shareAdventureText(context, result.kind.label, text)
+                        onTextMessageSelected = { texts ->
+                            exportDispatcher.sendTextMessage(texts.joinToString("\n\n"))
+                        },
+                        onEmailSelected = { texts ->
+                            exportDispatcher.sendEmail(result.kind.label, texts.joinToString("\n\n"))
+                        },
+                        onSaveToDriveSelected = { texts ->
+                            val slug = result.kind.name.lowercase()
+                            exportDispatcher.saveToDriveOrFiles(
+                                "skullsword-$slug.txt",
+                                texts.joinToString("\n\n"),
+                            )
                         },
                     )
                     else -> SingleOutputCard(
@@ -328,8 +367,15 @@ fun GeneratorScreen(
                                 onShowMessage(savedMsg)
                             }
                         },
-                        onShare = {
-                            shareAdventureText(context, result.kind.label, result.text)
+                        onTextMessage = {
+                            exportDispatcher.sendTextMessage(result.text)
+                        },
+                        onEmail = {
+                            exportDispatcher.sendEmail(result.kind.label, result.text)
+                        },
+                        onSaveToDrive = {
+                            val slug = result.kind.name.lowercase()
+                            exportDispatcher.saveToDriveOrFiles("skullsword-$slug.txt", result.text)
                         },
                     )
                 }
@@ -364,6 +410,146 @@ private fun EmptyOutputCard() {
 }
 
 @Composable
+private fun OutputActionToolbar(
+    isSaved: Boolean,
+    onReroll: () -> Unit,
+    onCopy: () -> Unit,
+    onSave: () -> Unit,
+    onTextMessage: () -> Unit,
+    onEmail: () -> Unit,
+    onSaveToDrive: () -> Unit,
+) {
+    var showShareMenu by remember { mutableStateOf(false) }
+
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("output_action_toolbar"),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ToolbarVectorButton(
+            icon = Icons.Filled.Refresh,
+            label = stringResource(R.string.action_reroll),
+            contentDescription = stringResource(R.string.cd_reroll),
+            modifier = Modifier.weight(1f),
+            onClick = onReroll,
+        )
+        ToolbarDrawableButton(
+            iconRes = R.drawable.ic_content_copy,
+            label = stringResource(R.string.action_copy),
+            contentDescription = stringResource(R.string.cd_copy),
+            modifier = Modifier.weight(1f),
+            onClick = onCopy,
+        )
+        if (isSaved) {
+            ToolbarVectorButton(
+                icon = Icons.Filled.Star,
+                label = stringResource(R.string.action_saved),
+                contentDescription = stringResource(R.string.cd_saved_to_history),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f),
+                onClick = onSave,
+            )
+        } else {
+            ToolbarDrawableButton(
+                iconRes = R.drawable.ic_star_outline,
+                label = stringResource(R.string.action_save),
+                contentDescription = stringResource(R.string.cd_save_to_history),
+                modifier = Modifier.weight(1f),
+                onClick = onSave,
+            )
+        }
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            ToolbarVectorButton(
+                icon = Icons.Filled.Share,
+                label = stringResource(R.string.action_share),
+                contentDescription = stringResource(R.string.cd_share),
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { showShareMenu = true },
+            )
+            ExportDropdownMenu(
+                expanded = showShareMenu,
+                onDismissRequest = { showShareMenu = false },
+                onTextMessage = onTextMessage,
+                onEmail = onEmail,
+                onSaveToDrive = onSaveToDrive,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ToolbarVectorButton(
+    icon: ImageVector,
+    label: String,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    tint: Color = LocalContentColor.current,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                this.contentDescription = contentDescription
+            }
+            .padding(vertical = 6.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(20.dp),
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = tint,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun ToolbarDrawableButton(
+    iconRes: Int,
+    label: String,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    tint: Color = LocalContentColor.current,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                this.contentDescription = contentDescription
+            }
+            .padding(vertical = 6.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(20.dp),
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = tint,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
 private fun SingleOutputCard(
     result: GeneratorOutput,
     canGoBack: Boolean,
@@ -377,7 +563,9 @@ private fun SingleOutputCard(
     onReroll: () -> Unit,
     onCopy: () -> Unit,
     onSave: () -> Unit,
-    onShare: () -> Unit,
+    onTextMessage: () -> Unit,
+    onEmail: () -> Unit,
+    onSaveToDrive: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth().testTag("output_card"),
@@ -396,6 +584,18 @@ private fun SingleOutputCard(
                 onNext = onNext,
             )
 
+            OutputActionToolbar(
+                isSaved = result.isSaved,
+                onReroll = onReroll,
+                onCopy = onCopy,
+                onSave = onSave,
+                onTextMessage = onTextMessage,
+                onEmail = onEmail,
+                onSaveToDrive = onSaveToDrive,
+            )
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
             SelectionContainer {
                 Text(
                     result.text,
@@ -405,50 +605,6 @@ private fun SingleOutputCard(
                         .semantics { liveRegion = LiveRegionMode.Polite },
                     style = MaterialTheme.typography.bodyLarge,
                 )
-            }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = onReroll) {
-                    Icon(
-                        Icons.Filled.Refresh,
-                        contentDescription = stringResource(R.string.cd_reroll),
-                    )
-                }
-                IconButton(onClick = onCopy) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_content_copy),
-                        contentDescription = stringResource(R.string.cd_copy),
-                    )
-                }
-                IconButton(onClick = onSave) {
-                    Icon(
-                        Icons.Filled.Star,
-                        contentDescription = stringResource(
-                            if (result.isSaved) {
-                                R.string.cd_saved_to_history
-                            } else {
-                                R.string.cd_save_to_history
-                            },
-                        ),
-                        tint = if (result.isSaved) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            LocalContentColor.current.copy(alpha = 0.65f)
-                        },
-                    )
-                }
-                IconButton(onClick = onShare) {
-                    Icon(
-                        Icons.Filled.Share,
-                        contentDescription = stringResource(R.string.cd_share),
-                    )
-                }
             }
 
             result.adventureDraft?.let { draft ->
@@ -566,10 +722,24 @@ private fun BatchOutputCard(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onRerollAll: () -> Unit,
-    onCopyText: (String) -> Unit,
-    onSaveItem: (Int) -> Unit,
-    onShareText: (String) -> Unit,
+    onCopySelected: (List<String>) -> Unit,
+    onSaveSelected: (Set<Int>) -> Unit,
+    onTextMessageSelected: (List<String>) -> Unit,
+    onEmailSelected: (List<String>) -> Unit,
+    onSaveToDriveSelected: (List<String>) -> Unit,
 ) {
+    var selectedIndices by remember(result.kind, result.text) {
+        mutableStateOf(emptySet<Int>())
+    }
+    val allSelectedSaved = selectedIndices.isNotEmpty() &&
+        selectedIndices.all { idx -> result.batchItems.getOrNull(idx)?.isSaved == true }
+
+    fun activeTexts(): List<String> = if (selectedIndices.isNotEmpty()) {
+        selectedIndices.sorted().mapNotNull { idx -> result.batchItems.getOrNull(idx)?.text }
+    } else {
+        result.batchItems.map { it.text }
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth().testTag("batch_output_card"),
         colors = CardDefaults.cardColors(
@@ -587,65 +757,123 @@ private fun BatchOutputCard(
                 onNext = onNext,
             )
 
+            OutputActionToolbar(
+                isSaved = allSelectedSaved,
+                onReroll = onRerollAll,
+                onCopy = { onCopySelected(activeTexts()) },
+                onSave = { onSaveSelected(selectedIndices) },
+                onTextMessage = { onTextMessageSelected(activeTexts()) },
+                onEmail = { onEmailSelected(activeTexts()) },
+                onSaveToDrive = { onSaveToDriveSelected(activeTexts()) },
+            )
+
             Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
-                horizontalArrangement = Arrangement.End,
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = onRerollAll) {
-                    Icon(
-                        Icons.Filled.Refresh,
-                        contentDescription = stringResource(R.string.cd_reroll_batch),
-                    )
+                Text(
+                    text = if (selectedIndices.isEmpty()) {
+                        stringResource(R.string.batch_tap_to_select)
+                    } else {
+                        stringResource(R.string.batch_selected_count, selectedIndices.size)
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (selectedIndices.isEmpty()) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                if (selectedIndices.size < result.batchItems.size) {
+                    TextButton(
+                        onClick = { selectedIndices = result.batchItems.indices.toSet() },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                    ) {
+                        Text(stringResource(R.string.action_select_all))
+                    }
                 }
-                IconButton(onClick = { onCopyText(result.text) }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_content_copy),
-                        contentDescription = stringResource(R.string.cd_copy_all),
-                    )
-                }
-                IconButton(onClick = { onShareText(result.text) }) {
-                    Icon(
-                        Icons.Filled.Share,
-                        contentDescription = stringResource(R.string.cd_share_all),
-                    )
+                if (selectedIndices.isNotEmpty()) {
+                    TextButton(
+                        onClick = { selectedIndices = emptySet() },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                    ) {
+                        Text(stringResource(R.string.action_clear_selection))
+                    }
                 }
             }
 
-            result.batchItems.forEachIndexed { index, item ->
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                        .testTag("batch_item_$index"),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SelectionContainer(modifier = Modifier.weight(1f)) {
-                        Text(
-                            "${index + 1}. ${item.text}",
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    }
-                    IconButton(onClick = { onCopyText(item.text) }) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_content_copy),
-                            contentDescription = stringResource(R.string.cd_copy_option, index + 1),
-                        )
-                    }
-                    IconButton(onClick = { onSaveItem(index) }) {
-                        Icon(
-                            Icons.Filled.Star,
-                            contentDescription = stringResource(
-                                if (item.isSaved) R.string.cd_saved_option else R.string.cd_save_option,
-                                index + 1,
-                            ),
-                            tint = if (item.isSaved) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                LocalContentColor.current.copy(alpha = 0.65f)
-                            },
-                        )
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                result.batchItems.forEachIndexed { index, item ->
+                    val isSelected = index in selectedIndices
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable(role = Role.Checkbox) {
+                                selectedIndices = if (isSelected) {
+                                    selectedIndices - index
+                                } else {
+                                    selectedIndices + index
+                                }
+                            }
+                            .testTag("batch_item_$index"),
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (isSelected) {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                        },
+                        border = if (isSelected) {
+                            BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+                        } else {
+                            null
+                        },
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Checkbox(
+                                checked = isSelected,
+                                onCheckedChange = null,
+                                modifier = Modifier.padding(top = 2.dp, end = 8.dp),
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    "${index + 1}. ${item.text}",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                                if (item.isSaved) {
+                                    Row(
+                                        modifier = Modifier
+                                            .padding(top = 4.dp)
+                                            .testTag("batch_item_saved_$index"),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.Star,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(14.dp),
+                                        )
+                                        Text(
+                                            stringResource(R.string.batch_saved_badge),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

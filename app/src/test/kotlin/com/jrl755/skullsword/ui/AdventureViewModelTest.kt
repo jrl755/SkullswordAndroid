@@ -349,6 +349,31 @@ class AdventureViewModelTest {
     }
 
     @Test
+    fun `saveBatchItems saves multiple selected options and skips already saved`() = runTest {
+        val (vm, _) = newViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.savedHistory.collect {}
+        }
+
+        vm.generate(GeneratorKind.ITEM, count = AdventureViewModel.BATCH_SIZE)
+
+        val firstCount = vm.saveBatchItems(setOf(0, 2, 4))
+        assertEquals(3, firstCount)
+        assertEquals(3, vm.savedHistory.value.size)
+        assertTrue(vm.output.value!!.batchItems[0].isSaved)
+        assertFalse(vm.output.value!!.batchItems[1].isSaved)
+        assertTrue(vm.output.value!!.batchItems[2].isSaved)
+        assertFalse(vm.output.value!!.batchItems[3].isSaved)
+        assertTrue(vm.output.value!!.batchItems[4].isSaved)
+
+        // Calling again with overlapping indices only saves newly selected items.
+        val secondCount = vm.saveBatchItems(setOf(0, 1, 2))
+        assertEquals(1, secondCount)
+        assertEquals(4, vm.savedHistory.value.size)
+        assertTrue(vm.output.value!!.batchItems[1].isSaved)
+    }
+
+    @Test
     fun `updateHistoryNote trims note and Undo delete preserves note`() = runTest {
         val (vm, _) = newViewModel()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {

@@ -22,6 +22,15 @@
     <!-- Output Card & Adventure Builder -->
     <string name="cd_previous_roll">Previous roll</string>
     <string name="cd_next_roll">Next roll</string>
+    <string name="action_reroll">Reroll</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_saved">Saved</string>
+    <string name="action_share">Share</string>
+    <string name="batch_tap_to_select">Tap items to select</string>
+    <string name="batch_selected_count">%1$d selected</string>
+    <string name="action_select_all">Select all</string>
+    <string name="action_clear_selection">Clear</string>
+    <string name="batch_saved_badge">Saved</string>
     <string name="cd_reroll">Reroll</string>
     <string name="cd_reroll_batch">Reroll batch</string>
     <string name="cd_copy">Copy</string>
@@ -47,6 +56,9 @@
     <string name="filter_all">All</string>
     <string name="history_count_header">Saved Adventures (%1$d)</string>
     <string name="history_filtered_header">Showing %1$d of %2$d</string>
+    <string name="action_email">Email</string>
+    <string name="action_text_message">Text message</string>
+    <string name="action_save_to_drive">Save to Drive / Files</string>
     <string name="action_export">Export</string>
     <string name="action_clear_all">Clear all</string>
     <string name="action_clear_filters">Clear filters</string>
@@ -55,6 +67,7 @@
     <string name="empty_filtered_title">No matching adventures.</string>
     <string name="empty_filtered_body">Try another search term or clear your category filter.</string>
     <string name="cd_edit_note">Edit note</string>
+    <string name="cd_email">Email</string>
     <string name="cd_delete">Delete</string>
     <string name="note_prefix">Note: %1$s</string>
 
@@ -68,12 +81,19 @@
 
     <!-- Snackbars & Share -->
     <string name="snackbar_copied">Copied to clipboard</string>
+    <string name="snackbar_copied_count">Copied %1$d items to clipboard</string>
     <string name="snackbar_saved">Saved to history</string>
+    <string name="snackbar_saved_count">Saved %1$d items to history</string>
     <string name="snackbar_already_saved">Already saved to history</string>
+    <string name="snackbar_select_to_save">Tap one or more items to save</string>
     <string name="snackbar_unlock_to_reroll">Unlock at least one part to reroll</string>
     <string name="snackbar_deleted">Deleted from history</string>
     <string name="snackbar_history_cleared">History cleared</string>
     <string name="snackbar_note_saved">Note updated</string>
+    <string name="snackbar_no_email_app">No email app found — copied export to clipboard</string>
+    <string name="snackbar_no_sms_app">No messaging app found — copied to clipboard</string>
+    <string name="snackbar_saved_to_file">Saved to file</string>
+    <string name="snackbar_save_file_failed">Could not save file</string>
     <string name="action_undo">Undo</string>
     <string name="share_chooser_title">Share adventure</string>
     <string name="share_export_subject">Skullsword Saved Adventures</string>

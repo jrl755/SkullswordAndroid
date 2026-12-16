@@ -1,9 +1,13 @@
 package com.jrl755.skullsword.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
@@ -24,8 +27,9 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -68,10 +72,13 @@ fun HistoryScreen(
     val history by viewModel.savedHistory.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
+    val exportDispatcher = rememberExportDispatcher { msg -> onShowSnackbar(msg, null, null) }
 
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedKindName by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedIds by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     var showClearConfirm by rememberSaveable { mutableStateOf(false) }
+    var showExportMenu by remember { mutableStateOf(false) }
     var editingEntryId by rememberSaveable { mutableStateOf<Long?>(null) }
     var editingNoteDraft by rememberSaveable { mutableStateOf("") }
 
@@ -87,6 +94,11 @@ fun HistoryScreen(
             kindMatches && queryMatches
         }
     }
+    val selectedIdSet = remember(selectedIds) { selectedIds.toSet() }
+    val visibleSelectedEntries = remember(filteredHistory, selectedIdSet) {
+        filteredHistory.filter { it.id in selectedIdSet }
+    }
+    val exportTargets = visibleSelectedEntries.ifEmpty { filteredHistory }
     val hasActiveFilter = searchQuery.isNotBlank() || selectedKind != null
 
     if (showClearConfirm) {
@@ -100,6 +112,7 @@ fun HistoryScreen(
                     modifier = Modifier.testTag("confirm_clear_all"),
                     onClick = {
                         viewModel.clearAllHistory()
+                        selectedIds = emptyList()
                         showClearConfirm = false
                         onShowSnackbar(clearedMsg, null, null)
                     },
@@ -122,6 +135,12 @@ fun HistoryScreen(
         if (history.isEmpty()) {
             EmptyHistory()
         } else {
+            val copiedMsg = stringResource(R.string.snackbar_copied)
+            val deletedMsg = stringResource(R.string.snackbar_deleted)
+            val noteSavedMsg = stringResource(R.string.snackbar_note_saved)
+            val exportSubject = stringResource(R.string.share_export_subject)
+            val undoLabel = stringResource(R.string.action_undo)
+
             Column(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -187,13 +206,109 @@ fun HistoryScreen(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f),
                     )
-                    if (filteredHistory.isNotEmpty()) {
-                        TextButton(onClick = { shareHistoryMarkdown(context, filteredHistory) }) {
-                            Text(stringResource(R.string.action_export))
+                    if (exportTargets.isNotEmpty()) {
+                        Box {
+                            TextButton(
+                                modifier = Modifier.testTag("history_export_button"),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                onClick = { showExportMenu = true },
+                            ) {
+                                Icon(
+                                    Icons.Filled.Share,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text(stringResource(R.string.action_export))
+                            }
+                            ExportDropdownMenu(
+                                expanded = showExportMenu,
+                                onDismissRequest = { showExportMenu = false },
+                                onTextMessage = {
+                                    exportDispatcher.sendTextMessage(
+                                        formatHistoryAsMarkdown(exportTargets),
+                                    )
+                                },
+                                onEmail = {
+                                    val subject = if (exportTargets.size == 1) {
+                                        GeneratorKind.displayLabel(exportTargets.single().kind)
+                                    } else {
+                                        exportSubject
+                                    }
+                                    exportDispatcher.sendEmail(
+                                        subject,
+                                        formatHistoryAsMarkdown(exportTargets),
+                                    )
+                                },
+                                onSaveToDrive = {
+                                    exportDispatcher.saveToDriveOrFiles(
+                                        "skullsword-adventures.md",
+                                        formatHistoryAsMarkdown(exportTargets),
+                                    )
+                                },
+                            )
+                        }
+                        TextButton(
+                            modifier = Modifier.testTag("history_copy_button"),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                            onClick = {
+                                clipboard.setText(
+                                    AnnotatedString(formatHistoryAsMarkdown(exportTargets)),
+                                )
+                                val msg = if (exportTargets.size > 1) {
+                                    context.getString(R.string.snackbar_copied_count, exportTargets.size)
+                                } else {
+                                    copiedMsg
+                                }
+                                onShowSnackbar(msg, null, null)
+                            },
+                        ) {
+                            Text(stringResource(R.string.action_copy))
                         }
                     }
-                    TextButton(onClick = { showClearConfirm = true }) {
+                    TextButton(
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                        onClick = { showClearConfirm = true },
+                    ) {
                         Text(stringResource(R.string.action_clear_all))
+                    }
+                }
+
+                if (filteredHistory.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = if (visibleSelectedEntries.isEmpty()) {
+                                stringResource(R.string.batch_tap_to_select)
+                            } else {
+                                stringResource(R.string.batch_selected_count, visibleSelectedEntries.size)
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (visibleSelectedEntries.isEmpty()) {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (visibleSelectedEntries.size < filteredHistory.size) {
+                            TextButton(
+                                onClick = { selectedIds = filteredHistory.map { it.id } },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                            ) {
+                                Text(stringResource(R.string.action_select_all))
+                            }
+                        }
+                        if (visibleSelectedEntries.isNotEmpty()) {
+                            TextButton(
+                                onClick = { selectedIds = emptyList() },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                            ) {
+                                Text(stringResource(R.string.action_clear_selection))
+                            }
+                        }
                     }
                 }
 
@@ -205,10 +320,6 @@ fun HistoryScreen(
                         },
                     )
                 } else {
-                    val copiedMsg = stringResource(R.string.snackbar_copied)
-                    val deletedMsg = stringResource(R.string.snackbar_deleted)
-                    val noteSavedMsg = stringResource(R.string.snackbar_note_saved)
-                    val undoLabel = stringResource(R.string.action_undo)
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -216,13 +327,22 @@ fun HistoryScreen(
                         items(filteredHistory, key = { it.id }) { entry ->
                             val kind = GeneratorKind.fromNameOrNull(entry.kind)
                             val label = kind?.label ?: entry.kind
+                            val isSelected = entry.id in selectedIdSet
                             val isEditingNote = editingEntryId == entry.id
                             HistoryRow(
                                 entry = entry,
                                 kind = kind,
                                 label = label,
+                                isSelected = isSelected,
                                 isEditingNote = isEditingNote,
                                 noteDraft = if (isEditingNote) editingNoteDraft else entry.note,
+                                onToggleSelect = {
+                                    selectedIds = if (isSelected) {
+                                        selectedIds.filterNot { it == entry.id }
+                                    } else {
+                                        selectedIds + entry.id
+                                    }
+                                },
                                 onNoteDraftChange = { editingNoteDraft = it },
                                 onToggleEditNote = {
                                     if (isEditingNote) {
@@ -238,13 +358,9 @@ fun HistoryScreen(
                                     onShowSnackbar(noteSavedMsg, null, null)
                                 },
                                 onCancelEditNote = { editingEntryId = null },
-                                onCopy = {
-                                    clipboard.setText(AnnotatedString(entry.text))
-                                    onShowSnackbar(copiedMsg, null, null)
-                                },
-                                onShare = { shareAdventureText(context, label, entry.text) },
                                 onDelete = {
                                     if (isEditingNote) editingEntryId = null
+                                    selectedIds = selectedIds.filterNot { it == entry.id }
                                     viewModel.deleteHistoryEntry(entry.id)
                                     onShowSnackbar(deletedMsg, undoLabel) {
                                         viewModel.restoreHistoryEntry(entry)
@@ -311,28 +427,45 @@ private fun HistoryRow(
     entry: HistoryEntity,
     kind: GeneratorKind?,
     label: String,
+    isSelected: Boolean,
     isEditingNote: Boolean,
     noteDraft: String,
+    onToggleSelect: () -> Unit,
     onNoteDraftChange: (String) -> Unit,
     onToggleEditNote: () -> Unit,
     onSaveNote: () -> Unit,
     onCancelEditNote: () -> Unit,
-    onCopy: () -> Unit,
-    onShare: () -> Unit,
     onDelete: () -> Unit,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onToggleSelect)
+            .testTag("history_item_${entry.id}"),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = if (isSelected) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+            } else {
+                MaterialTheme.colorScheme.surface
+            },
         ),
+        border = if (isSelected) {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+        } else {
+            null
+        },
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(14.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                Checkbox(
+                    checked = isSelected,
+                    onCheckedChange = null,
+                    modifier = Modifier.padding(end = 8.dp),
+                )
                 if (kind != null) {
                     Icon(
                         painter = painterResource(kind.iconRes),
@@ -365,18 +498,6 @@ private fun HistoryRow(
                         },
                     )
                 }
-                IconButton(onClick = onCopy) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_content_copy),
-                        contentDescription = stringResource(R.string.cd_copy),
-                    )
-                }
-                IconButton(onClick = onShare) {
-                    Icon(
-                        Icons.Filled.Share,
-                        contentDescription = stringResource(R.string.cd_share),
-                    )
-                }
                 IconButton(onClick = onDelete) {
                     Icon(
                         Icons.Filled.Delete,
@@ -384,13 +505,11 @@ private fun HistoryRow(
                     )
                 }
             }
-            SelectionContainer {
-                Text(
-                    entry.text,
-                    modifier = Modifier.padding(top = 8.dp),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
+            Text(
+                entry.text,
+                modifier = Modifier.padding(top = 8.dp),
+                style = MaterialTheme.typography.bodyLarge,
+            )
             if (!isEditingNote && entry.note.isNotBlank()) {
                 Text(
                     text = stringResource(R.string.note_prefix, entry.note),

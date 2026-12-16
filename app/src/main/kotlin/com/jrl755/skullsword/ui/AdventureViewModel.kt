@@ -301,32 +301,50 @@ class AdventureViewModel(
     }
 
     fun saveBatchItem(index: Int) {
-        val current = _output.value ?: return
-        val item = current.batchItems.getOrNull(index) ?: return
-        if (item.isSaved) return
+        saveBatchItems(listOf(index))
+    }
+
+    /**
+     * Saves all unsaved batch items at [indices] in ascending order.
+     * Returns the number of newly-queued items.
+     */
+    fun saveBatchItems(indices: Collection<Int>): Int {
+        val current = _output.value ?: return 0
+        if (!current.isBatch) return 0
         val rollIdx = sessionIndex
-        val key = rollIdx to index
-        if (!savingBatchKeys.add(key)) return
+        val validIndices = indices
+            .distinct()
+            .sorted()
+            .filter { idx ->
+                val item = current.batchItems.getOrNull(idx)
+                item != null && !item.isSaved && savingBatchKeys.add(rollIdx to idx)
+            }
+        if (validIndices.isEmpty()) return 0
+
         viewModelScope.launch {
             try {
-                val id = history.save(kind = item.kind.name, text = item.text)
-                if (rollIdx in sessionRolls.indices) {
-                    val roll = sessionRolls[rollIdx]
-                    if (index in roll.batchItems.indices && roll.batchItems[index].text == item.text) {
-                        val updatedBatch = roll.batchItems.toMutableList().apply {
-                            this[index] = this[index].copy(savedId = id)
-                        }
-                        val updatedRoll = roll.copy(batchItems = updatedBatch)
-                        sessionRolls[rollIdx] = updatedRoll
-                        if (sessionIndex == rollIdx) {
-                            _output.value = updatedRoll
+                for (idx in validIndices) {
+                    val item = current.batchItems[idx]
+                    val id = history.save(kind = item.kind.name, text = item.text)
+                    if (rollIdx in sessionRolls.indices) {
+                        val roll = sessionRolls[rollIdx]
+                        if (idx in roll.batchItems.indices && roll.batchItems[idx].text == item.text) {
+                            val updatedBatch = roll.batchItems.toMutableList().apply {
+                                this[idx] = this[idx].copy(savedId = id)
+                            }
+                            val updatedRoll = roll.copy(batchItems = updatedBatch)
+                            sessionRolls[rollIdx] = updatedRoll
+                            if (sessionIndex == rollIdx) {
+                                _output.value = updatedRoll
+                            }
                         }
                     }
                 }
             } finally {
-                savingBatchKeys.remove(key)
+                validIndices.forEach { idx -> savingBatchKeys.remove(rollIdx to idx) }
             }
         }
+        return validIndices.size
     }
 
     fun deleteHistoryEntry(id: Long) {
