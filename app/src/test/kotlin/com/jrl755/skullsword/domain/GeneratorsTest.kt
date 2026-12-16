@@ -197,4 +197,41 @@ class GeneratorsTest {
             }
         }
     }
+
+    @Test
+    fun `rerollAdventureDraft preserves locked slots and rerolls unlocked slots`() {
+        val richLore = sampleLore + mapOf(
+            "geography_list" to listOf("Peaks", "Marshes", "Tundra", "Desert", "Canyon"),
+            "location_list" to listOf("Citadel", "Catacombs", "Sanctum", "Vault", "Spire"),
+            "hard_item_list" to listOf("Sword", "Crown", "Chalice", "Scepter", "Shield"),
+            "creature_type_list" to listOf("Dragon", "Lich", "Hydra", "Wraith", "Kraken"),
+        )
+        val rng = Random(42)
+        val initial = createAdventureDraft(rng, richLore)
+        val withLocks = initial.copy(locked = setOf(AdventureSlot.SITE, AdventureSlot.ITEM))
+
+        val rerolled = rerollAdventureDraft(rng, richLore, withLocks, targetSlot = null)
+        assertEquals(initial.site, rerolled.site)
+        assertEquals(initial.item, rerolled.item)
+        assertEquals(withLocks.locked, rerolled.locked)
+        assertTrue(rerolled.render().isNotEmpty())
+    }
+
+    @Test
+    fun `rerollAdventureDraft with targetSlot changes only that slot`() {
+        val richLore = sampleLore + mapOf(
+            "creature_type_list" to (1..30).map { "Monster$it" },
+            "geography_list" to (1..30).map { "Region$it" },
+        )
+        val rng = Random(7)
+        val initial = createAdventureDraft(rng, richLore)
+        val updated = rerollAdventureDraft(rng, richLore, initial, targetSlot = AdventureSlot.CREATURE)
+
+        assertEquals(initial.person, updated.person)
+        assertEquals(initial.setup, updated.setup)
+        assertEquals(initial.location, updated.location)
+        assertEquals(initial.site, updated.site)
+        assertEquals(initial.item, updated.item)
+        assertTrue("expected creature to reroll", initial.creature != updated.creature)
+    }
 }

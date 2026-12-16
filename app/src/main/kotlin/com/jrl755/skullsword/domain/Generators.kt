@@ -189,29 +189,151 @@ fun createItem(rng: Random, lore: Lore, base: String = "", materialChoice: Int =
     return "The $itemHead $itemMain$itemTail"
 }
 
-fun createAdventure(rng: Random, lore: Lore): String {
+enum class AdventureSlot(val label: String) {
+    HOOK("Hook & Patron"),
+    LOCATION("Location"),
+    SITE("Adventure Site"),
+    ITEM("Magic Item"),
+    CREATURE("Monstrous Guardian"),
+}
+
+data class AdventureDraft(
+    val person: String,
+    val setup: String,
+    val location: String,
+    val sitePlacement: String,
+    val site: SiteOutput,
+    val itemBelief: String,
+    val itemPlacementVerb: String,
+    val item: String,
+    val warning: String,
+    val creatureBelief: String,
+    val creature: String,
+    val dwelling: String,
+    val locked: Set<AdventureSlot> = emptySet(),
+) {
+    fun render(): String {
+        val itemBeliefSentence = itemBelief.replaceFirstChar(Char::uppercaseChar)
+        val itemPlacement = "${site.inClause} $itemPlacementVerb"
+        return "$setup$location $sitePlacement ${site.final}. " +
+            "$itemBeliefSentence that $itemPlacement $item. " +
+            "But beware, for the $person $warning you that $creatureBelief that $creature $dwelling!"
+    }
+
+    fun summaryFor(slot: AdventureSlot): String = when (slot) {
+        AdventureSlot.HOOK -> "${setup.trim()}…"
+        AdventureSlot.LOCATION -> location
+        AdventureSlot.SITE -> site.final
+        AdventureSlot.ITEM -> item
+        AdventureSlot.CREATURE -> "$creature $dwelling"
+    }
+}
+
+private fun pickDistinctBelief(rng: Random, lore: Lore, avoid: String?): String {
+    val beliefList = lore.getValue("belief_list")
+    if (avoid == null) return beliefList.pickTrimmed(rng)
+    val distinct = beliefList.filterNot { it.trim().equals(avoid, ignoreCase = true) }
+    return if (distinct.isNotEmpty()) distinct.pickTrimmed(rng) else beliefList.pickTrimmed(rng)
+}
+
+fun createAdventureDraft(rng: Random, lore: Lore): AdventureDraft {
     val newPerson = lore.getValue("person_list").pickTrimmed(rng).lowercase()
     val newSetup = createSetup(rng, lore, newPerson)
     val newLocation = createLocation(rng, lore)
     val newSitePlacement = lore.getValue("placement_list").pickTrimmed(rng)
     val site = createSite(rng, lore)
-    val beliefList = lore.getValue("belief_list")
-    val newItemBelief = beliefList.pickTrimmed(rng)
-    val itemBeliefSentence = newItemBelief.replaceFirstChar(Char::uppercaseChar)
-    val newItemPlacement = site.inClause + " " + lore.getValue("placement_list2").pickTrimmed(rng)
+    val newItemBelief = pickDistinctBelief(rng, lore, avoid = null)
+    val newItemPlacementVerb = lore.getValue("placement_list2").pickTrimmed(rng)
     val newItem = createItem(rng, lore)
     val newWarning = lore.getValue("warning_list").pickTrimmed(rng)
-    val distinctCreatureBeliefs = beliefList.filterNot {
-        it.trim().equals(newItemBelief, ignoreCase = true)
-    }
-    val newCreatureBelief = if (distinctCreatureBeliefs.isNotEmpty()) {
-        distinctCreatureBeliefs.pickTrimmed(rng)
-    } else {
-        beliefList.pickTrimmed(rng)
-    }
+    val newCreatureBelief = pickDistinctBelief(rng, lore, avoid = newItemBelief)
     val newCreature = createCreature(rng, lore)
     val newDwelling = lore.getValue("dwelling_list").pickTrimmed(rng)
-    return "$newSetup$newLocation $newSitePlacement ${site.final}. " +
-        "$itemBeliefSentence that $newItemPlacement $newItem. " +
-        "But beware, for the $newPerson $newWarning you that $newCreatureBelief that $newCreature $newDwelling!"
+    return AdventureDraft(
+        person = newPerson,
+        setup = newSetup,
+        location = newLocation,
+        sitePlacement = newSitePlacement,
+        site = site,
+        itemBelief = newItemBelief,
+        itemPlacementVerb = newItemPlacementVerb,
+        item = newItem,
+        warning = newWarning,
+        creatureBelief = newCreatureBelief,
+        creature = newCreature,
+        dwelling = newDwelling,
+    )
 }
+
+/**
+ * Rerolls either a single [targetSlot] (ignoring locks) or all unlocked slots
+ * when [targetSlot] is null, while preserving locked components and lock flags.
+ */
+fun rerollAdventureDraft(
+    rng: Random,
+    lore: Lore,
+    draft: AdventureDraft,
+    targetSlot: AdventureSlot? = null,
+): AdventureDraft {
+    fun shouldRoll(slot: AdventureSlot): Boolean =
+        if (targetSlot != null) targetSlot == slot else slot !in draft.locked
+
+    var person = draft.person
+    var setup = draft.setup
+    var warning = draft.warning
+    if (shouldRoll(AdventureSlot.HOOK)) {
+        person = lore.getValue("person_list").pickTrimmed(rng).lowercase()
+        setup = createSetup(rng, lore, person)
+        warning = lore.getValue("warning_list").pickTrimmed(rng)
+    }
+
+    var location = draft.location
+    var sitePlacement = draft.sitePlacement
+    if (shouldRoll(AdventureSlot.LOCATION)) {
+        location = createLocation(rng, lore)
+        sitePlacement = lore.getValue("placement_list").pickTrimmed(rng)
+    }
+
+    val site = if (shouldRoll(AdventureSlot.SITE)) createSite(rng, lore) else draft.site
+
+    var itemBelief = draft.itemBelief
+    var itemPlacementVerb = draft.itemPlacementVerb
+    var item = draft.item
+    if (shouldRoll(AdventureSlot.ITEM)) {
+        itemBelief = pickDistinctBelief(
+            rng,
+            lore,
+            avoid = if (shouldRoll(AdventureSlot.CREATURE)) null else draft.creatureBelief,
+        )
+        itemPlacementVerb = lore.getValue("placement_list2").pickTrimmed(rng)
+        item = createItem(rng, lore)
+    }
+
+    var creatureBelief = draft.creatureBelief
+    var creature = draft.creature
+    var dwelling = draft.dwelling
+    if (shouldRoll(AdventureSlot.CREATURE)) {
+        creatureBelief = pickDistinctBelief(rng, lore, avoid = itemBelief)
+        creature = createCreature(rng, lore)
+        dwelling = lore.getValue("dwelling_list").pickTrimmed(rng)
+    }
+
+    return AdventureDraft(
+        person = person,
+        setup = setup,
+        location = location,
+        sitePlacement = sitePlacement,
+        site = site,
+        itemBelief = itemBelief,
+        itemPlacementVerb = itemPlacementVerb,
+        item = item,
+        warning = warning,
+        creatureBelief = creatureBelief,
+        creature = creature,
+        dwelling = dwelling,
+        locked = draft.locked,
+    )
+}
+
+fun createAdventure(rng: Random, lore: Lore): String =
+    createAdventureDraft(rng, lore).render()

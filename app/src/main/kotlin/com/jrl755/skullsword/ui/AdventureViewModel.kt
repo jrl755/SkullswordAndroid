@@ -12,12 +12,15 @@ import com.jrl755.skullsword.data.AppDatabase
 import com.jrl755.skullsword.data.HistoryEntity
 import com.jrl755.skullsword.data.HistoryRepository
 import com.jrl755.skullsword.data.LoreRepository
+import com.jrl755.skullsword.domain.AdventureDraft
+import com.jrl755.skullsword.domain.AdventureSlot
 import com.jrl755.skullsword.domain.Lore
-import com.jrl755.skullsword.domain.createAdventure
+import com.jrl755.skullsword.domain.createAdventureDraft
 import com.jrl755.skullsword.domain.createCreature
 import com.jrl755.skullsword.domain.createItem
 import com.jrl755.skullsword.domain.createLocation
 import com.jrl755.skullsword.domain.createSite
+import com.jrl755.skullsword.domain.rerollAdventureDraft
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -45,10 +48,24 @@ enum class GeneratorKind(
     }
 }
 
+enum class ItemMaterial(val label: String, val code: Int) {
+    ANY("Any", 0),
+    HARD("Hard", 1),
+    SOFT("Soft", 2),
+}
+
 sealed interface LoreLoadState {
     data object Loading : LoreLoadState
     data object Ready : LoreLoadState
     data class Error(val message: String) : LoreLoadState
+}
+
+data class BatchRollItem(
+    val kind: GeneratorKind,
+    val text: String,
+    val savedId: Long? = null,
+) {
+    val isSaved: Boolean get() = savedId != null
 }
 
 data class GeneratorOutput(
@@ -57,8 +74,11 @@ data class GeneratorOutput(
     val savedId: Long? = null,
     val baseWord: String = "",
     val materialChoice: Int = 0,
+    val adventureDraft: AdventureDraft? = null,
+    val batchItems: List<BatchRollItem> = emptyList(),
 ) {
     val isSaved: Boolean get() = savedId != null
+    val isBatch: Boolean get() = batchItems.isNotEmpty()
 }
 
 class AdventureViewModel(
@@ -81,6 +101,7 @@ class AdventureViewModel(
 
     private var loadedLore: Lore? = initialLore
     private var isSaving: Boolean = false
+    private val savingBatchKeys = mutableSetOf<Pair<Int, Int>>()
     private val sessionRolls = mutableListOf<GeneratorOutput>()
     private var sessionIndex: Int = -1
 
@@ -132,36 +153,112 @@ class AdventureViewModel(
         }
     }
 
-    fun generate(kind: GeneratorKind, base: String = "", materialChoice: Int = 0) {
+    fun generate(
+        kind: GeneratorKind,
+        base: String = "",
+        materialChoice: Int = 0,
+        count: Int = 1,
+    ) {
         val lore = loadedLore ?: return
         val cleanBase = if (kind == GeneratorKind.ADVENTURE) "" else base.trim()
-        val text = when (kind) {
-            GeneratorKind.ITEM -> createItem(rng, lore, cleanBase, materialChoice = materialChoice)
-            GeneratorKind.LOCATION -> createLocation(rng, lore, cleanBase)
-            GeneratorKind.SITE -> createSite(rng, lore, cleanBase).final
-            GeneratorKind.CREATURE -> createCreature(rng, lore, cleanBase)
-            GeneratorKind.ADVENTURE -> createAdventure(rng, lore)
+        val entry = if (count > 1) {
+            val generated = mutableListOf<BatchRollItem>()
+            val seen = mutableSetOf<String>()
+            repeat(count) {
+                var candidate = rollText(lore, kind, cleanBase, materialChoice)
+                var attempts = 0
+                while (candidate in seen && attempts < 4) {
+                    candidate = rollText(lore, kind, cleanBase, materialChoice)
+                    attempts++
+                }
+                seen.add(candidate)
+                generated.add(BatchRollItem(kind = kind, text = candidate))
+            }
+            GeneratorOutput(
+                kind = kind,
+                text = generated.mapIndexed { idx, item -> "${idx + 1}. ${item.text}" }.joinToString("\n\n"),
+                baseWord = cleanBase,
+                materialChoice = materialChoice,
+                batchItems = generated,
+            )
+        } else if (kind == GeneratorKind.ADVENTURE) {
+            val draft = createAdventureDraft(rng, lore)
+            GeneratorOutput(
+                kind = GeneratorKind.ADVENTURE,
+                text = draft.render(),
+                adventureDraft = draft,
+            )
+        } else {
+            val text = rollText(lore, kind, cleanBase, materialChoice)
+            GeneratorOutput(
+                kind = kind,
+                text = text,
+                baseWord = cleanBase,
+                materialChoice = materialChoice,
+            )
         }
-        val entry = GeneratorOutput(
-            kind = kind,
-            text = text,
-            baseWord = cleanBase,
-            materialChoice = materialChoice,
-        )
-        if (sessionIndex < sessionRolls.lastIndex) {
-            sessionRolls.subList(sessionIndex + 1, sessionRolls.size).clear()
-        }
-        sessionRolls.add(entry)
-        if (sessionRolls.size > MAX_SESSION_ROLLS) {
-            sessionRolls.removeAt(0)
-        }
-        sessionIndex = sessionRolls.lastIndex
-        publishSessionState()
+        pushRoll(entry)
     }
 
-    fun reroll() {
+    /**
+     * Rerolls the currently displayed output. For a single Adventure with locked
+     * slots, only unlocked slots are regenerated. Returns false if all 5 slots
+     * are locked and nothing could be rerolled.
+     */
+    fun reroll(): Boolean {
+        val current = _output.value ?: return false
+        val lore = loadedLore ?: return false
+        val draft = current.adventureDraft
+        if (draft != null && !current.isBatch) {
+            if (draft.locked.size >= AdventureSlot.entries.size) {
+                return false
+            }
+            val nextDraft = rerollAdventureDraft(rng, lore, draft, targetSlot = null)
+            pushRoll(
+                GeneratorOutput(
+                    kind = GeneratorKind.ADVENTURE,
+                    text = nextDraft.render(),
+                    adventureDraft = nextDraft,
+                ),
+            )
+            return true
+        }
+        generate(
+            kind = current.kind,
+            base = current.baseWord,
+            materialChoice = current.materialChoice,
+            count = if (current.isBatch) current.batchItems.size else 1,
+        )
+        return true
+    }
+
+    fun toggleAdventureSlotLock(slot: AdventureSlot) {
         val current = _output.value ?: return
-        generate(current.kind, current.baseWord, current.materialChoice)
+        val draft = current.adventureDraft ?: return
+        val updatedLocks = if (slot in draft.locked) {
+            draft.locked - slot
+        } else {
+            draft.locked + slot
+        }
+        val updated = current.copy(adventureDraft = draft.copy(locked = updatedLocks))
+        if (sessionIndex in sessionRolls.indices) {
+            sessionRolls[sessionIndex] = updated
+        }
+        _output.value = updated
+    }
+
+    fun rerollAdventureSlot(slot: AdventureSlot) {
+        val current = _output.value ?: return
+        val draft = current.adventureDraft ?: return
+        val lore = loadedLore ?: return
+        val nextDraft = rerollAdventureDraft(rng, lore, draft, targetSlot = slot)
+        pushRoll(
+            GeneratorOutput(
+                kind = GeneratorKind.ADVENTURE,
+                text = nextDraft.render(),
+                adventureDraft = nextDraft,
+            ),
+        )
     }
 
     fun previousRoll() {
@@ -184,7 +281,7 @@ class AdventureViewModel(
 
     fun saveCurrent() {
         val current = _output.value ?: return
-        if (current.isSaved || isSaving) return
+        if (current.isBatch || current.isSaved || isSaving) return
         isSaving = true
         viewModelScope.launch {
             try {
@@ -203,17 +300,49 @@ class AdventureViewModel(
         }
     }
 
+    fun saveBatchItem(index: Int) {
+        val current = _output.value ?: return
+        val item = current.batchItems.getOrNull(index) ?: return
+        if (item.isSaved) return
+        val rollIdx = sessionIndex
+        val key = rollIdx to index
+        if (!savingBatchKeys.add(key)) return
+        viewModelScope.launch {
+            try {
+                val id = history.save(kind = item.kind.name, text = item.text)
+                if (rollIdx in sessionRolls.indices) {
+                    val roll = sessionRolls[rollIdx]
+                    if (index in roll.batchItems.indices && roll.batchItems[index].text == item.text) {
+                        val updatedBatch = roll.batchItems.toMutableList().apply {
+                            this[index] = this[index].copy(savedId = id)
+                        }
+                        val updatedRoll = roll.copy(batchItems = updatedBatch)
+                        sessionRolls[rollIdx] = updatedRoll
+                        if (sessionIndex == rollIdx) {
+                            _output.value = updatedRoll
+                        }
+                    }
+                }
+            } finally {
+                savingBatchKeys.remove(key)
+            }
+        }
+    }
+
     fun deleteHistoryEntry(id: Long) {
         viewModelScope.launch {
             history.delete(id)
-            for (i in sessionRolls.indices) {
-                if (sessionRolls[i].savedId == id) {
-                    sessionRolls[i] = sessionRolls[i].copy(savedId = null)
+            updateAllRolls { roll ->
+                val clearedSingle = if (roll.savedId == id) roll.copy(savedId = null) else roll
+                if (clearedSingle.batchItems.any { it.savedId == id }) {
+                    clearedSingle.copy(
+                        batchItems = clearedSingle.batchItems.map { item ->
+                            if (item.savedId == id) item.copy(savedId = null) else item
+                        },
+                    )
+                } else {
+                    clearedSingle
                 }
-            }
-            val current = _output.value
-            if (current != null && current.savedId == id) {
-                _output.value = current.copy(savedId = null)
             }
         }
     }
@@ -225,17 +354,27 @@ class AdventureViewModel(
                 text = entry.text,
                 generatedAt = entry.generatedAt,
             )
-            for (i in sessionRolls.indices) {
-                val roll = sessionRolls[i]
-                if (!roll.isSaved && roll.kind.name == entry.kind && roll.text == entry.text) {
-                    sessionRolls[i] = roll.copy(savedId = newId)
+            updateAllRolls { roll ->
+                val updatedSingle = if (!roll.isBatch && !roll.isSaved &&
+                    roll.kind.name == entry.kind && roll.text == entry.text
+                ) {
+                    roll.copy(savedId = newId)
+                } else {
+                    roll
                 }
-            }
-            val current = _output.value
-            if (current != null && !current.isSaved &&
-                current.kind.name == entry.kind && current.text == entry.text
-            ) {
-                _output.value = current.copy(savedId = newId)
+                if (updatedSingle.batchItems.any { !it.isSaved && it.kind.name == entry.kind && it.text == entry.text }) {
+                    updatedSingle.copy(
+                        batchItems = updatedSingle.batchItems.map { item ->
+                            if (!item.isSaved && item.kind.name == entry.kind && item.text == entry.text) {
+                                item.copy(savedId = newId)
+                            } else {
+                                item
+                            }
+                        },
+                    )
+                } else {
+                    updatedSingle
+                }
             }
         }
     }
@@ -243,15 +382,46 @@ class AdventureViewModel(
     fun clearAllHistory() {
         viewModelScope.launch {
             history.clearAll()
-            for (i in sessionRolls.indices) {
-                if (sessionRolls[i].savedId != null) {
-                    sessionRolls[i] = sessionRolls[i].copy(savedId = null)
-                }
+            updateAllRolls { roll ->
+                roll.copy(
+                    savedId = null,
+                    batchItems = roll.batchItems.map { it.copy(savedId = null) },
+                )
             }
-            val current = _output.value
-            if (current != null && current.savedId != null) {
-                _output.value = current.copy(savedId = null)
-            }
+        }
+    }
+
+    private fun rollText(
+        lore: Lore,
+        kind: GeneratorKind,
+        cleanBase: String,
+        materialChoice: Int,
+    ): String = when (kind) {
+        GeneratorKind.ITEM -> createItem(rng, lore, cleanBase, materialChoice = materialChoice)
+        GeneratorKind.LOCATION -> createLocation(rng, lore, cleanBase)
+        GeneratorKind.SITE -> createSite(rng, lore, cleanBase).final
+        GeneratorKind.CREATURE -> createCreature(rng, lore, cleanBase)
+        GeneratorKind.ADVENTURE -> createAdventureDraft(rng, lore).render()
+    }
+
+    private fun pushRoll(entry: GeneratorOutput) {
+        if (sessionIndex < sessionRolls.lastIndex) {
+            sessionRolls.subList(sessionIndex + 1, sessionRolls.size).clear()
+        }
+        sessionRolls.add(entry)
+        if (sessionRolls.size > MAX_SESSION_ROLLS) {
+            sessionRolls.removeAt(0)
+        }
+        sessionIndex = sessionRolls.lastIndex
+        publishSessionState()
+    }
+
+    private fun updateAllRolls(transform: (GeneratorOutput) -> GeneratorOutput) {
+        for (i in sessionRolls.indices) {
+            sessionRolls[i] = transform(sessionRolls[i])
+        }
+        if (sessionIndex in sessionRolls.indices) {
+            _output.value = sessionRolls[sessionIndex]
         }
     }
 
@@ -263,6 +433,7 @@ class AdventureViewModel(
 
     companion object {
         private const val MAX_SESSION_ROLLS = 50
+        const val BATCH_SIZE = 5
 
         fun factory(context: Context): ViewModelProvider.Factory {
             val appContext = context.applicationContext

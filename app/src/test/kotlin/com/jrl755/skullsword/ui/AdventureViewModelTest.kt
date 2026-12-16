@@ -2,6 +2,7 @@ package com.jrl755.skullsword.ui
 
 import com.jrl755.skullsword.FakeHistoryDao
 import com.jrl755.skullsword.data.HistoryRepository
+import com.jrl755.skullsword.domain.AdventureSlot
 import com.jrl755.skullsword.sampleLore
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -285,5 +286,64 @@ class AdventureViewModelTest {
         assertEquals(savedEntry.text, vm.savedHistory.value.single().text)
         assertEquals(savedEntry.generatedAt, vm.savedHistory.value.single().generatedAt)
         assertTrue(vm.output.value!!.isSaved)
+    }
+
+    @Test
+    fun `adventure lock toggles and reroll returns false when all slots locked`() {
+        val (vm, _) = newViewModel()
+        vm.generate(GeneratorKind.ADVENTURE)
+        val initialDraft = vm.output.value?.adventureDraft
+        assertNotNull(initialDraft)
+
+        vm.toggleAdventureSlotLock(AdventureSlot.ITEM)
+        assertTrue(AdventureSlot.ITEM in vm.output.value!!.adventureDraft!!.locked)
+        assertTrue(vm.reroll())
+        assertTrue(AdventureSlot.ITEM in vm.output.value!!.adventureDraft!!.locked)
+        assertEquals(initialDraft!!.item, vm.output.value!!.adventureDraft!!.item)
+
+        // Lock all remaining slots and confirm reroll returns false.
+        AdventureSlot.entries.forEach { slot ->
+            if (slot !in vm.output.value!!.adventureDraft!!.locked) {
+                vm.toggleAdventureSlotLock(slot)
+            }
+        }
+        assertFalse(vm.reroll())
+    }
+
+    @Test
+    fun `rerollAdventureSlot pushes new roll onto session history`() {
+        val (vm, _) = newViewModel()
+        vm.generate(GeneratorKind.ADVENTURE)
+        assertFalse(vm.canGoBack.value)
+
+        vm.rerollAdventureSlot(AdventureSlot.CREATURE)
+        assertTrue(vm.canGoBack.value)
+        assertEquals(GeneratorKind.ADVENTURE, vm.output.value?.kind)
+    }
+
+    @Test
+    fun `batch generate creates 5 items and saveBatchItem persists and syncs on delete`() = runTest {
+        val (vm, _) = newViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.savedHistory.collect {}
+        }
+
+        vm.generate(GeneratorKind.ITEM, count = AdventureViewModel.BATCH_SIZE)
+        val out = vm.output.value!!
+        assertTrue(out.isBatch)
+        assertEquals(5, out.batchItems.size)
+
+        vm.saveBatchItem(0)
+        vm.saveBatchItem(0) // duplicate save ignored
+        assertEquals(1, vm.savedHistory.value.size)
+        assertTrue(vm.output.value!!.batchItems[0].isSaved)
+        assertFalse(vm.output.value!!.batchItems[1].isSaved)
+
+        val saved = vm.savedHistory.value.single()
+        vm.deleteHistoryEntry(saved.id)
+        assertFalse(vm.output.value!!.batchItems[0].isSaved)
+
+        vm.restoreHistoryEntry(saved)
+        assertTrue(vm.output.value!!.batchItems[0].isSaved)
     }
 }

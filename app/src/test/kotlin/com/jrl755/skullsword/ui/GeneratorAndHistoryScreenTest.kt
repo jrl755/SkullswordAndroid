@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.jrl755.skullsword.FakeHistoryDao
@@ -166,5 +167,59 @@ class GeneratorAndHistoryScreenTest {
         composeRule.onNodeWithText("Clear history?").assertIsDisplayed()
         composeRule.onNodeWithTag("confirm_clear_all").performClick()
         composeRule.onNodeWithText("No saved adventures yet.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `typing base word reveals material picker and Soft material avoids Hardmat`() {
+        val (vm, _) = newViewModel()
+        composeRule.setContent {
+            SkullswordTheme {
+                GeneratorScreen(viewModel = vm)
+            }
+        }
+
+        composeRule.onNodeWithTag("base_word_input").performTextInput("Cloak")
+        composeRule.onNodeWithTag("material_picker_row").assertIsDisplayed()
+        composeRule.onNodeWithText("Soft").performClick()
+        composeRule.onNode(hasText("Magic Item") and hasClickAction()).performClick()
+
+        val text = vm.output.value?.text ?: ""
+        assertEquals(true, "Cloak" in text)
+        assertEquals(false, "Hardmat" in text)
+    }
+
+    @Test
+    fun `Roll 5 batch mode displays 5 options and saves individual option`() {
+        val (vm, _) = newViewModel()
+        composeRule.setContent {
+            SkullswordTheme {
+                GeneratorScreen(viewModel = vm)
+            }
+        }
+
+        composeRule.onNodeWithText("Roll 5").performClick()
+        composeRule.onNode(hasText("Magic Item") and hasClickAction()).performClick()
+
+        composeRule.onNodeWithTag("batch_output_card").assertIsDisplayed()
+        composeRule.onNodeWithTag("batch_item_0").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Save option 1").performClick()
+        composeRule.onNodeWithContentDescription("Saved option 1").assertIsDisplayed()
+    }
+
+    @Test
+    fun `Full Adventure customize parts allows locking and rerolling individual slot`() {
+        val (vm, _) = newViewModel()
+        composeRule.setContent {
+            SkullswordTheme {
+                GeneratorScreen(viewModel = vm)
+            }
+        }
+
+        composeRule.onNode(hasText("Full Adventure") and hasClickAction()).performClick()
+        composeRule.onNodeWithTag("customize_parts_toggle").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Lock Adventure Site").performScrollTo().performClick()
+        composeRule.onNodeWithText("Customize parts (1 locked)").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Reroll Monstrous Guardian").performScrollTo().performClick()
+        assertEquals(true, vm.canGoBack.value)
     }
 }
