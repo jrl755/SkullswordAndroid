@@ -26,14 +26,23 @@ private fun String.pythonTitle(): String =
 private fun List<String>.pickTitled(rng: Random): String = random(rng).trim().pythonTitle()
 private fun List<String>.pickTrimmed(rng: Random): String = random(rng).trim()
 
+private fun String.looksPlural(): Boolean {
+    val lower = lowercase()
+    return lower.endsWith("s") &&
+        !lower.endsWith("ss") &&
+        !lower.endsWith("is") &&
+        !lower.endsWith("us")
+}
+
 data class SiteOutput(val final: String, val inClause: String)
 
 fun createCreature(rng: Random, lore: Lore, base: String = ""): String {
     val descriptor = lore.getValue("creature_descriptor_list").pickTitled(rng)
     val tail = lore.getValue("creature_tail_list").pickTitled(rng)
-    val type = if (base.isEmpty())
+    val cleanBase = base.trim()
+    val type = if (cleanBase.isEmpty())
         lore.getValue("creature_type_list").pickTitled(rng)
-    else base.pythonTitle()
+    else cleanBase.pythonTitle()
     return "The $descriptor $type of $tail"
 }
 
@@ -59,9 +68,10 @@ fun createSetup(rng: Random, lore: Lore, localPerson: String): String {
 }
 
 fun createLocation(rng: Random, lore: Lore, base: String = ""): String {
-    val locationMain = if (base.isEmpty())
+    val cleanBase = base.trim()
+    val locationMain = if (cleanBase.isEmpty())
         lore.getValue("geography_list").pickTitled(rng)
-    else base.pythonTitle()
+    else cleanBase.pythonTitle()
 
     val tailKind = rng.weightedChoice(listOf(
         5 to "none",
@@ -83,15 +93,16 @@ fun createLocation(rng: Random, lore: Lore, base: String = ""): String {
     else
         lore.getValue("geo_descriptor_list").pickTitled(rng) + " " + locationMain
 
-    return "The $locationHead $locationTail"
+    return if (locationTail.isEmpty()) "The $locationHead" else "The $locationHead $locationTail"
 }
 
 fun createSite(rng: Random, lore: Lore, base: String = ""): SiteOutput {
-    val siteMain = if (base.isEmpty())
+    val cleanBase = base.trim()
+    val siteMain = if (cleanBase.isEmpty())
         lore.getValue("location_list").pickTitled(rng)
-    else base.pythonTitle()
+    else cleanBase.pythonTitle()
 
-    val inClause = if (siteMain.endsWith("s")) "in those $siteMain" else "in that $siteMain"
+    val inClause = if (siteMain.looksPlural()) "in those $siteMain" else "in that $siteMain"
 
     val tailKind = rng.weightedChoice(listOf(
         10 to "none",
@@ -118,13 +129,15 @@ fun createSite(rng: Random, lore: Lore, base: String = ""): SiteOutput {
     else
         lore.getValue("descriptor_list").pickTitled(rng) + " " + siteMain
 
-    return SiteOutput("The $siteHead $siteTail", inClause)
+    val finalText = if (siteTail.isEmpty()) "The $siteHead" else "The $siteHead $siteTail"
+    return SiteOutput(finalText, inClause)
 }
 
 fun createItem(rng: Random, lore: Lore, base: String = "", materialChoice: Int = 0): String {
+    val cleanBase = base.trim()
     val itemMain: String
     val itemMaterial: String
-    if (base.isEmpty()) {
+    if (cleanBase.isEmpty()) {
         if (rng.weightedChoice(listOf(68 to "hard", 32 to "soft")) == "hard") {
             itemMain = lore.getValue("hard_item_list").pickTitled(rng)
             itemMaterial = lore.getValue("hard_material_list").pickTitled(rng)
@@ -133,11 +146,16 @@ fun createItem(rng: Random, lore: Lore, base: String = "", materialChoice: Int =
             itemMaterial = lore.getValue("soft_material_list").pickTitled(rng)
         }
     } else {
-        itemMain = base.pythonTitle()
-        itemMaterial = if (materialChoice == 1)
-            lore.getValue("hard_material_list").pickTitled(rng)
-        else
-            lore.getValue("soft_material_list").pickTitled(rng)
+        itemMain = cleanBase.pythonTitle()
+        itemMaterial = when (materialChoice) {
+            1 -> lore.getValue("hard_material_list").pickTitled(rng)
+            2 -> lore.getValue("soft_material_list").pickTitled(rng)
+            else -> if (rng.weightedChoice(listOf(68 to "hard", 32 to "soft")) == "hard") {
+                lore.getValue("hard_material_list").pickTitled(rng)
+            } else {
+                lore.getValue("soft_material_list").pickTitled(rng)
+            }
+        }
     }
 
     val headKind = rng.weightedChoice(listOf(

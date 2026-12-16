@@ -1,0 +1,143 @@
+package com.jrl755.skullsword.ui
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.pm.ActivityInfo
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ApplicationProvider
+import com.jrl755.skullsword.FakeHistoryDao
+import com.jrl755.skullsword.SkullswordApp
+import com.jrl755.skullsword.SkullswordTheme
+import com.jrl755.skullsword.data.HistoryRepository
+import com.jrl755.skullsword.sampleLore
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
+import org.robolectric.annotation.Config
+import kotlin.random.Random
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp")
+class GeneratorAndHistoryScreenTest {
+
+    // Ensure ComponentActivity is registered under release unit tests too
+    // (compose-ui-test-manifest is only merged into debug builds).
+    @get:Rule(order = 0)
+    val registerTestActivity = object : ExternalResource() {
+        override fun before() {
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            val activityInfo = ActivityInfo().apply {
+                name = ComponentActivity::class.java.name
+                packageName = context.packageName
+            }
+            Shadows.shadowOf(context.packageManager).addOrUpdateActivity(activityInfo)
+            Shadows.shadowOf(context.packageManager).addActivityIfNotPresent(
+                ComponentName(context.packageName, ComponentActivity::class.java.name),
+            )
+        }
+    }
+
+    @get:Rule(order = 1)
+    val composeRule = createComposeRule()
+
+    private fun newViewModel(): Pair<AdventureViewModel, FakeHistoryDao> {
+        val dao = FakeHistoryDao()
+        val vm = AdventureViewModel(
+            lore = sampleLore,
+            history = HistoryRepository(dao),
+            rng = Random(42),
+        )
+        return vm to dao
+    }
+
+    @Test
+    fun `tapping Geographic Location renders output card starting with The`() {
+        val (vm, _) = newViewModel()
+        composeRule.setContent {
+            SkullswordTheme {
+                GeneratorScreen(viewModel = vm)
+            }
+        }
+
+        composeRule.onNodeWithText("Geographic Location").performClick()
+
+        composeRule.onNodeWithTag("output_card").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("output_text").assertTextContains("The ", substring = true)
+    }
+
+    @Test
+    fun `entering base word and tapping Monstrous Creature uses base word`() {
+        val (vm, _) = newViewModel()
+        composeRule.setContent {
+            SkullswordTheme {
+                GeneratorScreen(viewModel = vm)
+            }
+        }
+
+        composeRule.onNodeWithTag("base_word_input").performTextInput("Dragon")
+        composeRule.onNodeWithText("Monstrous Creature").performClick()
+
+        composeRule.onNodeWithTag("output_text").assertTextContains("Dragon", substring = true)
+    }
+
+    @Test
+    fun `saving from Generator tab appears on History tab and can be deleted`() {
+        val (vm, _) = newViewModel()
+        composeRule.setContent {
+            SkullswordTheme {
+                SkullswordApp(viewModel = vm)
+            }
+        }
+
+        // Generate and save once (plus verify second tap does not duplicate).
+        composeRule.onNodeWithText("Magic Item").performClick()
+        composeRule.onNodeWithTag("output_card").performScrollTo()
+        composeRule.onNodeWithContentDescription("Save to history").performClick()
+        composeRule.onNodeWithContentDescription("Saved to history").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Saved to history").performClick()
+
+        // Navigate to History tab and verify saved entry.
+        composeRule.onNodeWithText("History").performClick()
+        composeRule.onNodeWithText("Saved Adventures (1)").assertIsDisplayed()
+        composeRule.onNodeWithText("Magic Item").assertIsDisplayed()
+        assertEquals(1, vm.savedHistory.value.size)
+
+        // Delete the entry and verify empty state returns.
+        composeRule.onNodeWithContentDescription("Delete").performClick()
+        composeRule.onNodeWithText("No saved adventures yet.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `clear all confirmation dialog removes all saved history entries`() {
+        val (vm, _) = newViewModel()
+        vm.generate(GeneratorKind.ITEM)
+        vm.saveCurrent()
+        vm.generate(GeneratorKind.SITE)
+        vm.saveCurrent()
+
+        composeRule.setContent {
+            SkullswordTheme {
+                HistoryScreen(viewModel = vm)
+            }
+        }
+
+        composeRule.onNodeWithText("Saved Adventures (2)").assertIsDisplayed()
+        composeRule.onNodeWithText("Clear all").performClick()
+        composeRule.onNodeWithText("Clear history?").assertIsDisplayed()
+        composeRule.onNodeWithTag("confirm_clear_all").performClick()
+        composeRule.onNodeWithText("No saved adventures yet.").assertIsDisplayed()
+    }
+}

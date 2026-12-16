@@ -14,6 +14,7 @@ import kotlin.random.Random
  *   total weight is non-positive.
  */
 fun <T> Random.weightedChoice(weightedOptions: List<Pair<Int, T>>): T {
+    require(weightedOptions.all { it.first >= 0 }) { "weightedOptions weights must be non-negative" }
     val total = weightedOptions.sumOf { it.first }
     require(total > 0) { "weightedOptions must contain positive weights" }
     val roll = nextInt(1, total + 1)

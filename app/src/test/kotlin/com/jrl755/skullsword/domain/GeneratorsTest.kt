@@ -1,6 +1,8 @@
 package com.jrl755.skullsword.domain
 
+import com.jrl755.skullsword.sampleLore
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
@@ -16,43 +18,6 @@ import kotlin.random.Random
  * regression trips.
  */
 class GeneratorsTest {
-
-    // Distinctive single-element lists make output classification
-    // unambiguous: every lore string occurs in exactly one list, so
-    // we can pattern-match the band that produced an output.
-    private val sampleLore: Lore = mapOf(
-        "belief_list" to listOf("BELIEF"),
-        "creature_descriptor_list" to listOf("CDESCR"),
-        "creature_tail_list" to listOf("CTAIL"),
-        "creature_type_list" to listOf("CTYPE"),
-        "day_desc_list" to listOf("DAYDESC"),
-        "descriptor_list" to listOf("DESCRIPTOR"),
-        "direction_list" to listOf("DIRECTION"),
-        "dwelling_list" to listOf("DWELLING"),
-        "geo_descriptor_list" to listOf("GEODESC"),
-        "geo_of_the_list" to listOf("GEOOFTHE"),
-        "geography_list" to listOf("GEOGRAPHY"),
-        "hard_item_list" to listOf("HARDITEM"),
-        "hard_material_list" to listOf("HARDMAT"),
-        "how_met_list" to listOf("HOWMET"),
-        "how_tell_list" to listOf("HOWTELL"),
-        "how_travel_list" to listOf("HOWTRAVEL"),
-        "location_list" to listOf("LOCATION"),
-        "meeting_list" to listOf("MEETING"),
-        "of_item_list" to listOf("OFITEM"),
-        "of_list" to listOf("OFVAL"),
-        "of_the_list" to listOf("OFTHEVAL"),
-        "person_desc_list" to listOf("PERSONDESC"),
-        "person_desc_list2" to listOf("PERSONDESC2"),
-        "person_list" to listOf("PERSON"),
-        "placement_list" to listOf("PLACEMENT"),
-        "placement_list2" to listOf("PLACEMENT2"),
-        "proximity_list" to listOf("PROXIMITY"),
-        "soft_item_list" to listOf("SOFTITEM"),
-        "soft_material_list" to listOf("SOFTMAT"),
-        "time_list" to listOf("TIMEVAL"),
-        "warning_list" to listOf("WARNING"),
-    )
 
     private fun classifyLocationTail(result: String): String = when {
         "of the Descriptor Geoofthe" in result -> "of_the_descriptor"
@@ -130,24 +95,73 @@ class GeneratorsTest {
     @Test
     fun `createSite returns in clause matching plurality`() {
         val rng = Random(0)
-        val singular = createSite(rng, sampleLore, base = "Castle")
-        assertEquals("in that Castle", singular.inClause)
+        assertEquals("in that Castle", createSite(rng, sampleLore, base = "Castle").inClause)
+        assertEquals("in those Caves", createSite(rng, sampleLore, base = "Caves").inClause)
+        // Singular nouns ending in -ss / -is / -us should not trigger plural "those"
+        assertEquals("in that Acropolis", createSite(rng, sampleLore, base = "Acropolis").inClause)
+        assertEquals("in that Fortress", createSite(rng, sampleLore, base = "Fortress").inClause)
+        assertEquals("in that Abyss", createSite(rng, sampleLore, base = "Abyss").inClause)
+        assertEquals("in those Ruins", createSite(rng, sampleLore, base = "Ruins").inClause)
+    }
 
-        val plural = createSite(rng, sampleLore, base = "Caves")
-        assertEquals("in those Caves", plural.inClause)
+    @Test
+    fun `generators trim base word and ignore blank base`() {
+        val rng = Random(42)
+        val trimmedCreature = createCreature(rng, sampleLore, base = "  dragon  ")
+        assertEquals("The Cdescr Dragon of Ctail", trimmedCreature)
+
+        val blankCreature = createCreature(rng, sampleLore, base = "   ")
+        assertEquals("The Cdescr Ctype of Ctail", blankCreature)
+
+        val blankLocation = createLocation(rng, sampleLore, base = "   ")
+        assertTrue("expected lore fallback in: $blankLocation", "Geography" in blankLocation)
+    }
+
+    @Test
+    fun `createLocation and createSite have no leading or trailing whitespace`() {
+        val rng = Random(42)
+        repeat(500) {
+            val loc = createLocation(rng, sampleLore)
+            assertEquals("unexpected edge whitespace in: '$loc'", loc.trim(), loc)
+            val site = createSite(rng, sampleLore)
+            assertEquals("unexpected edge whitespace in: '${site.final}'", site.final.trim(), site.final)
+        }
     }
 
     @Test
     fun `createItem with user-specified hard material includes Hardmat`() {
-        // Force materialChoice=1 (hard) and head_kind != descriptor_only by retrying.
-        // Easier: run 100 times and assert >0 results contain "Hardmat" when material=1.
         val rng = Random(0)
         val results = (1..100).map { createItem(rng, sampleLore, base = "Sword", materialChoice = 1) }
-        results.forEach { assertTrue("missing base word in: $it", "Sword" in it) }
+        results.forEach {
+            assertTrue("missing base word in: $it", "Sword" in it)
+            assertFalse("unexpected soft material in: $it", "Softmat" in it)
+        }
         assertTrue(
             "expected >=1 result with 'Hardmat'; got ${results.count { "Hardmat" in it }}/100",
             results.any { "Hardmat" in it },
         )
+    }
+
+    @Test
+    fun `createItem with user-specified soft material includes Softmat`() {
+        val rng = Random(0)
+        val results = (1..100).map { createItem(rng, sampleLore, base = "Cloak", materialChoice = 2) }
+        results.forEach {
+            assertTrue("missing base word in: $it", "Cloak" in it)
+            assertFalse("unexpected hard material in: $it", "Hardmat" in it)
+        }
+        assertTrue(
+            "expected >=1 result with 'Softmat'; got ${results.count { "Softmat" in it }}/100",
+            results.any { "Softmat" in it },
+        )
+    }
+
+    @Test
+    fun `createItem with default materialChoice and base word samples both hard and soft`() {
+        val rng = Random(42)
+        val results = (1..200).map { createItem(rng, sampleLore, base = "Relic", materialChoice = 0) }
+        assertTrue("expected Hardmat among random materials", results.any { "Hardmat" in it })
+        assertTrue("expected Softmat among random materials", results.any { "Softmat" in it })
     }
 
     @Test

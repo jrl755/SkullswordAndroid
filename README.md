@@ -15,7 +15,11 @@ See `ANDROID_PORT_PLAN.md` for the staged port roadmap.
 
 ## Status
 
-Phase A (this commit): scaffold + `weightedChoice` port + distribution
-test + hello-world Compose screen that displays the lore inventory
-count. Subsequent Port phases (see plan) port the generators, UI,
-persistence, and Play Store prep.
+Ports 1–5 complete:
+- RFC-4180 CSV lore loader (`lore.csv`: 31 categories, 4,023 entries) with async IO loading
+- All six adventure/fantasy generators ported with distribution trip-wires
+- Material 3 Compose UI (`Generate` & `History` tabs, optional base word, adaptive light/dark theme)
+- Room-backed history persistence with Save, Share, Delete, and Clear All
+- JVM unit, Room DAO (in-memory SQLite), and Compose UI tests via Robolectric
+
+Remaining: Port 6 (Play Store prep — launcher icons, signing, release build config, privacy policy). See [ANDROID_PORT_PLAN.md](ANDROID_PORT_PLAN.md).

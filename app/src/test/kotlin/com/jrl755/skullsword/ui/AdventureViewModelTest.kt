@@ -1,54 +1,29 @@
 package com.jrl755.skullsword.ui
 
-import com.jrl755.skullsword.data.HistoryDao
-import com.jrl755.skullsword.data.HistoryEntity
+import com.jrl755.skullsword.FakeHistoryDao
 import com.jrl755.skullsword.data.HistoryRepository
-import com.jrl755.skullsword.domain.Lore
+import com.jrl755.skullsword.sampleLore
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.Instant
+import java.time.ZoneId
+import java.util.Locale
 import kotlin.random.Random
-
-/** In-memory fake DAO — lets the ViewModel exercise save/observe/delete
- *  flows without bringing up Room runtime or an Android Context. */
-private class FakeHistoryDao : HistoryDao {
-    private val rows = mutableListOf<HistoryEntity>()
-    private val flow = MutableStateFlow<List<HistoryEntity>>(emptyList())
-    private var nextId: Long = 1
-
-    override fun observeAll(): Flow<List<HistoryEntity>> = flow.asStateFlow()
-
-    override suspend fun insert(entry: HistoryEntity): Long {
-        val id = nextId++
-        rows.add(entry.copy(id = id))
-        flow.value = rows.toList()
-        return id
-    }
-
-    override suspend fun delete(id: Long) {
-        rows.removeAll { it.id == id }
-        flow.value = rows.toList()
-    }
-
-    override suspend fun clearAll() {
-        rows.clear()
-        flow.value = emptyList()
-    }
-}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AdventureViewModelTest {
@@ -62,40 +37,6 @@ class AdventureViewModelTest {
     fun tearDown() {
         Dispatchers.resetMain()
     }
-
-    private val sampleLore: Lore = mapOf(
-        "belief_list" to listOf("BELIEF"),
-        "creature_descriptor_list" to listOf("CDESCR"),
-        "creature_tail_list" to listOf("CTAIL"),
-        "creature_type_list" to listOf("CTYPE"),
-        "day_desc_list" to listOf("DAYDESC"),
-        "descriptor_list" to listOf("DESCRIPTOR"),
-        "direction_list" to listOf("DIRECTION"),
-        "dwelling_list" to listOf("DWELLING"),
-        "geo_descriptor_list" to listOf("GEODESC"),
-        "geo_of_the_list" to listOf("GEOOFTHE"),
-        "geography_list" to listOf("GEOGRAPHY"),
-        "hard_item_list" to listOf("HARDITEM"),
-        "hard_material_list" to listOf("HARDMAT"),
-        "how_met_list" to listOf("HOWMET"),
-        "how_tell_list" to listOf("HOWTELL"),
-        "how_travel_list" to listOf("HOWTRAVEL"),
-        "location_list" to listOf("LOCATION"),
-        "meeting_list" to listOf("MEETING"),
-        "of_item_list" to listOf("OFITEM"),
-        "of_list" to listOf("OFVAL"),
-        "of_the_list" to listOf("OFTHEVAL"),
-        "person_desc_list" to listOf("PERSONDESC"),
-        "person_desc_list2" to listOf("PERSONDESC2"),
-        "person_list" to listOf("PERSON"),
-        "placement_list" to listOf("PLACEMENT"),
-        "placement_list2" to listOf("PLACEMENT2"),
-        "proximity_list" to listOf("PROXIMITY"),
-        "soft_item_list" to listOf("SOFTITEM"),
-        "soft_material_list" to listOf("SOFTMAT"),
-        "time_list" to listOf("TIMEVAL"),
-        "warning_list" to listOf("WARNING"),
-    )
 
     private fun newViewModel(): Pair<AdventureViewModel, FakeHistoryDao> {
         val dao = FakeHistoryDao()
@@ -111,6 +52,46 @@ class AdventureViewModelTest {
     fun `initial output is null`() {
         val (vm, _) = newViewModel()
         assertNull(vm.output.value)
+        assertEquals(LoreLoadState.Ready, vm.loreState.value)
+    }
+
+    @Test
+    fun `async lore loader transitions from Loading to Ready`() = runTest {
+        val deferred = CompletableDeferred<Map<String, List<String>>>()
+        val vm = AdventureViewModel(
+            loreLoader = { deferred.await() },
+            history = HistoryRepository(FakeHistoryDao()),
+            rng = Random(42),
+        )
+        assertEquals(LoreLoadState.Loading, vm.loreState.value)
+        vm.generate(GeneratorKind.LOCATION)
+        assertNull("generate should no-op while lore is still loading", vm.output.value)
+
+        deferred.complete(sampleLore)
+        assertEquals(LoreLoadState.Ready, vm.loreState.value)
+
+        vm.generate(GeneratorKind.LOCATION)
+        assertNotNull(vm.output.value)
+    }
+
+    @Test
+    fun `async lore loader exposes Error and succeeds on retry`() = runTest {
+        var attempts = 0
+        val vm = AdventureViewModel(
+            loreLoader = {
+                attempts++
+                if (attempts == 1) error("corrupt asset")
+                sampleLore
+            },
+            history = HistoryRepository(FakeHistoryDao()),
+            rng = Random(42),
+        )
+        val errorState = vm.loreState.value as? LoreLoadState.Error
+        assertNotNull("expected Error state on first load", errorState)
+        assertEquals("corrupt asset", errorState?.message)
+
+        vm.retryLoadLore()
+        assertEquals(LoreLoadState.Ready, vm.loreState.value)
     }
 
     @Test
@@ -121,6 +102,7 @@ class AdventureViewModelTest {
         assertNotNull(out)
         assertEquals(GeneratorKind.LOCATION, out?.kind)
         assertTrue("expected non-empty text", out?.text?.isNotEmpty() == true)
+        assertFalse(out!!.isSaved)
     }
 
     @Test
@@ -165,14 +147,22 @@ class AdventureViewModelTest {
     }
 
     @Test
-    fun `saveCurrent persists generated output to history`() = runTest {
+    fun `saveCurrent persists generated output and prevents duplicates`() = runTest {
         val (vm, dao) = newViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.savedHistory.collect {}
+        }
+
         vm.generate(GeneratorKind.ADVENTURE)
         vm.saveCurrent()
-        val rows = dao.observeAll().first()
+        vm.saveCurrent() // duplicate tap should be ignored
+
+        val rows = vm.savedHistory.value
         assertEquals(1, rows.size)
         assertEquals(GeneratorKind.ADVENTURE.name, rows[0].kind)
         assertTrue(rows[0].text.isNotEmpty())
+        assertTrue(vm.output.value!!.isSaved)
+        assertEquals(1, dao.observeAll().first().size)
     }
 
     @Test
@@ -183,14 +173,47 @@ class AdventureViewModelTest {
     }
 
     @Test
-    fun `deleteHistoryEntry removes the row`() = runTest {
-        val (vm, dao) = newViewModel()
-        vm.generate(GeneratorKind.ITEM); vm.saveCurrent()
-        vm.generate(GeneratorKind.LOCATION); vm.saveCurrent()
-        val initial = dao.observeAll().first()
-        assertEquals(2, initial.size)
-        vm.deleteHistoryEntry(initial[0].id)
-        val after = dao.observeAll().first()
-        assertEquals(1, after.size)
+    fun `deleteHistoryEntry removes the row and resets isSaved when matching current`() = runTest {
+        val (vm, _) = newViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.savedHistory.collect {}
+        }
+
+        vm.generate(GeneratorKind.ITEM)
+        vm.saveCurrent()
+        vm.generate(GeneratorKind.LOCATION)
+        vm.saveCurrent()
+
+        val savedCurrentId = vm.output.value!!.savedId!!
+        assertEquals(2, vm.savedHistory.value.size)
+
+        vm.deleteHistoryEntry(savedCurrentId)
+        assertEquals(1, vm.savedHistory.value.size)
+        assertFalse(vm.output.value!!.isSaved)
+    }
+
+    @Test
+    fun `clearAllHistory empties history and resets isSaved`() = runTest {
+        val (vm, _) = newViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.savedHistory.collect {}
+        }
+
+        vm.generate(GeneratorKind.ITEM)
+        vm.saveCurrent()
+        vm.generate(GeneratorKind.SITE)
+        vm.saveCurrent()
+        assertEquals(2, vm.savedHistory.value.size)
+
+        vm.clearAllHistory()
+        assertTrue(vm.savedHistory.value.isEmpty())
+        assertFalse(vm.output.value!!.isSaved)
+    }
+
+    @Test
+    fun `formatTimestamp formats deterministically for explicit zone and locale`() {
+        val millis = Instant.parse("2026-05-12T15:30:00Z").toEpochMilli()
+        val formatted = formatTimestamp(millis, zoneId = ZoneId.of("UTC"), locale = Locale.US)
+        assertEquals("May 12, 2026 3:30 PM", formatted)
     }
 }

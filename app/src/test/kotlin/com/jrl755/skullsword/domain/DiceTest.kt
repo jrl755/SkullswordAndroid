@@ -42,4 +42,9 @@ class DiceTest {
     fun `rejects zero total weight`() {
         Random(0).weightedChoice(listOf(0 to "A", 0 to "B"))
     }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `rejects negative weight even when total is positive`() {
+        Random(0).weightedChoice(listOf(-5 to "A", 10 to "B"))
+    }
 }
