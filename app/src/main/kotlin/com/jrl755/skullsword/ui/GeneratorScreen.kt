@@ -157,24 +157,33 @@ fun GeneratorScreen(
                 LoreLoadState.Ready -> Unit
             }
 
-            OutlinedTextField(
-                value = baseWord,
-                onValueChange = { baseWord = it },
-                label = { Text(stringResource(R.string.base_word_label)) },
-                placeholder = { Text(stringResource(R.string.base_word_placeholder)) },
-                trailingIcon = {
-                    if (baseWord.isNotEmpty()) {
-                        IconButton(onClick = { baseWord = "" }) {
-                            Icon(
-                                Icons.Filled.Clear,
-                                contentDescription = stringResource(R.string.cd_clear_base_word),
-                            )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.base_word_label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    value = baseWord,
+                    onValueChange = { baseWord = it },
+                    placeholder = { Text(stringResource(R.string.base_word_placeholder)) },
+                    trailingIcon = {
+                        if (baseWord.isNotEmpty()) {
+                            IconButton(onClick = { baseWord = "" }) {
+                                Icon(
+                                    Icons.Filled.Clear,
+                                    contentDescription = stringResource(R.string.cd_clear_base_word),
+                                )
+                            }
                         }
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().testTag("base_word_input"),
-                singleLine = true,
-            )
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag("base_word_input"),
+                    singleLine = true,
+                )
+            }
 
             AnimatedVisibility(visible = baseWord.isNotBlank()) {
                 Row(
