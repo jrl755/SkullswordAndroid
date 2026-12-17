@@ -2,8 +2,10 @@ package com.jrl755.skullsword.ui
 
 import android.content.Context
 import androidx.annotation.DrawableRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -15,6 +17,7 @@ import com.jrl755.skullsword.data.LoreRepository
 import com.jrl755.skullsword.domain.AdventureDraft
 import com.jrl755.skullsword.domain.AdventureSlot
 import com.jrl755.skullsword.domain.Lore
+import com.jrl755.skullsword.domain.SiteOutput
 import com.jrl755.skullsword.domain.createAdventureDraft
 import com.jrl755.skullsword.domain.createCreature
 import com.jrl755.skullsword.domain.createItem
@@ -88,17 +91,20 @@ class AdventureViewModel(
     private val history: HistoryRepository,
     private val rng: Random = Random(System.currentTimeMillis()),
     initialLore: Lore? = null,
+    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
     constructor(
         lore: Lore,
         history: HistoryRepository,
         rng: Random = Random(System.currentTimeMillis()),
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
     ) : this(
         loreLoader = { lore },
         history = history,
         rng = rng,
         initialLore = lore,
+        savedStateHandle = savedStateHandle,
     )
 
     private var loadedLore: Lore? = initialLore
@@ -132,6 +138,11 @@ class AdventureViewModel(
         )
 
     init {
+        restoreFromSavedState()?.let { restored ->
+            sessionRolls.add(restored)
+            sessionIndex = 0
+            _output.value = restored
+        }
         if (initialLore == null) {
             loadLore()
         }
@@ -251,6 +262,7 @@ class AdventureViewModel(
             sessionRolls[sessionIndex] = updated
         }
         _output.value = updated
+        persistCurrentOutput(updated)
     }
 
     fun rerollAdventureSlot(slot: AdventureSlot) {
@@ -299,6 +311,7 @@ class AdventureViewModel(
                 }
                 if (_output.value == current) {
                     _output.value = updated
+                    persistCurrentOutput(updated)
                 }
             } finally {
                 isSaving = false
@@ -342,6 +355,7 @@ class AdventureViewModel(
                             sessionRolls[rollIdx] = updatedRoll
                             if (sessionIndex == rollIdx) {
                                 _output.value = updatedRoll
+                                persistCurrentOutput(updatedRoll)
                             }
                         }
                     }
@@ -467,14 +481,124 @@ class AdventureViewModel(
             sessionRolls[i] = transform(sessionRolls[i])
         }
         if (sessionIndex in sessionRolls.indices) {
-            _output.value = sessionRolls[sessionIndex]
+            val current = sessionRolls[sessionIndex]
+            _output.value = current
+            persistCurrentOutput(current)
         }
     }
 
     private fun publishSessionState() {
-        _output.value = sessionRolls.getOrNull(sessionIndex)
+        val current = sessionRolls.getOrNull(sessionIndex)
+        _output.value = current
         _canGoBack.value = sessionIndex > 0
         _canGoForward.value = sessionIndex in 0 until sessionRolls.lastIndex
+        persistCurrentOutput(current)
+    }
+
+    private fun persistCurrentOutput(output: GeneratorOutput?) {
+        if (output == null) {
+            savedStateHandle.remove<String>(KEY_KIND)
+            savedStateHandle.remove<String>(KEY_TEXT)
+            savedStateHandle.remove<Long>(KEY_SAVED_ID)
+            savedStateHandle.remove<String>(KEY_BASE_WORD)
+            savedStateHandle.remove<Int>(KEY_MATERIAL)
+            savedStateHandle.remove<ArrayList<String>>(KEY_BATCH_TEXTS)
+            savedStateHandle.remove<LongArray>(KEY_BATCH_SAVED_IDS)
+            savedStateHandle.remove<ArrayList<String>>(KEY_DRAFT_FIELDS)
+            savedStateHandle.remove<ArrayList<String>>(KEY_DRAFT_LOCKS)
+            return
+        }
+        savedStateHandle[KEY_KIND] = output.kind.name
+        savedStateHandle[KEY_TEXT] = output.text
+        savedStateHandle[KEY_SAVED_ID] = output.savedId ?: NO_SAVED_ID
+        savedStateHandle[KEY_BASE_WORD] = output.baseWord
+        savedStateHandle[KEY_MATERIAL] = output.materialChoice
+        if (output.isBatch) {
+            savedStateHandle[KEY_BATCH_TEXTS] = ArrayList(output.batchItems.map { it.text })
+            savedStateHandle[KEY_BATCH_SAVED_IDS] =
+                output.batchItems.map { it.savedId ?: NO_SAVED_ID }.toLongArray()
+        } else {
+            savedStateHandle.remove<ArrayList<String>>(KEY_BATCH_TEXTS)
+            savedStateHandle.remove<LongArray>(KEY_BATCH_SAVED_IDS)
+        }
+        val draft = output.adventureDraft
+        if (draft != null) {
+            savedStateHandle[KEY_DRAFT_FIELDS] = arrayListOf(
+                draft.person,
+                draft.setup,
+                draft.location,
+                draft.sitePlacement,
+                draft.site.final,
+                draft.site.inClause,
+                draft.itemBelief,
+                draft.itemPlacementVerb,
+                draft.item,
+                draft.warning,
+                draft.creatureBelief,
+                draft.creature,
+                draft.dwelling,
+            )
+            savedStateHandle[KEY_DRAFT_LOCKS] = ArrayList(draft.locked.map { it.name })
+        } else {
+            savedStateHandle.remove<ArrayList<String>>(KEY_DRAFT_FIELDS)
+            savedStateHandle.remove<ArrayList<String>>(KEY_DRAFT_LOCKS)
+        }
+    }
+
+    private fun restoreFromSavedState(): GeneratorOutput? {
+        val kindName = savedStateHandle.get<String>(KEY_KIND) ?: return null
+        val kind = GeneratorKind.fromNameOrNull(kindName) ?: return null
+        val text = savedStateHandle.get<String>(KEY_TEXT) ?: return null
+        val rawSavedId = savedStateHandle.get<Long>(KEY_SAVED_ID) ?: NO_SAVED_ID
+        val savedId = rawSavedId.takeIf { it != NO_SAVED_ID }
+        val baseWord = savedStateHandle.get<String>(KEY_BASE_WORD).orEmpty()
+        val materialChoice = savedStateHandle.get<Int>(KEY_MATERIAL) ?: 0
+
+        val batchTexts = savedStateHandle.get<List<String>>(KEY_BATCH_TEXTS).orEmpty()
+        val batchSavedIds = savedStateHandle.get<LongArray>(KEY_BATCH_SAVED_IDS)
+        val batchItems = batchTexts.mapIndexed { idx, itemText ->
+            val rawId = batchSavedIds?.getOrNull(idx) ?: NO_SAVED_ID
+            BatchRollItem(
+                kind = kind,
+                text = itemText,
+                savedId = rawId.takeIf { it != NO_SAVED_ID },
+            )
+        }
+
+        val draftFields = savedStateHandle.get<List<String>>(KEY_DRAFT_FIELDS)
+        val draft = if (draftFields != null && draftFields.size == 13) {
+            val locks = savedStateHandle.get<List<String>>(KEY_DRAFT_LOCKS)
+                .orEmpty()
+                .mapNotNull { runCatching { AdventureSlot.valueOf(it) }.getOrNull() }
+                .toSet()
+            AdventureDraft(
+                person = draftFields[0],
+                setup = draftFields[1],
+                location = draftFields[2],
+                sitePlacement = draftFields[3],
+                site = SiteOutput(final = draftFields[4], inClause = draftFields[5]),
+                itemBelief = draftFields[6],
+                itemPlacementVerb = draftFields[7],
+                item = draftFields[8],
+                warning = draftFields[9],
+                creatureBelief = draftFields[10],
+                creature = draftFields[11],
+                dwelling = draftFields[12],
+                locked = locks,
+            )
+        } else {
+            null
+        }
+
+        return GeneratorOutput(
+            kind = kind,
+            text = text,
+            savedId = savedId,
+            baseWord = baseWord,
+            materialChoice = materialChoice,
+            adventureDraft = draft,
+            batchItems = batchItems,
+        )
     }
 
     private fun Lore.toStats(): LoreStats = LoreStats(
@@ -484,6 +608,16 @@ class AdventureViewModel(
 
     companion object {
         private const val MAX_SESSION_ROLLS = 50
+        private const val NO_SAVED_ID = -1L
+        private const val KEY_KIND = "output_kind"
+        private const val KEY_TEXT = "output_text"
+        private const val KEY_SAVED_ID = "output_saved_id"
+        private const val KEY_BASE_WORD = "output_base_word"
+        private const val KEY_MATERIAL = "output_material"
+        private const val KEY_BATCH_TEXTS = "output_batch_texts"
+        private const val KEY_BATCH_SAVED_IDS = "output_batch_saved_ids"
+        private const val KEY_DRAFT_FIELDS = "output_draft_fields"
+        private const val KEY_DRAFT_LOCKS = "output_draft_locks"
         const val BATCH_SIZE = 5
 
         fun factory(context: Context): ViewModelProvider.Factory {
@@ -495,6 +629,7 @@ class AdventureViewModel(
                     AdventureViewModel(
                         loreLoader = { loreRepo.loadAsync() },
                         history = historyRepo,
+                        savedStateHandle = createSavedStateHandle(),
                     )
                 }
             }

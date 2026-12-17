@@ -34,7 +34,7 @@ class LoreRepository(private val context: Context) {
             val format = CSVFormat.RFC4180.builder()
                 .setHeader()
                 .setSkipHeaderRecord(true)
-                .build()
+                .get()
             return format.parse(reader).use { parser ->
                 val headers = parser.headerMap.keys.toList()
                 val lore = headers.associateWith { mutableListOf<String>() }

@@ -1,5 +1,6 @@
 package com.jrl755.skullsword.ui
 
+import androidx.lifecycle.SavedStateHandle
 import com.jrl755.skullsword.FakeHistoryDao
 import com.jrl755.skullsword.data.HistoryEntity
 import com.jrl755.skullsword.data.HistoryRepository
@@ -459,5 +460,62 @@ class AdventureViewModelTest {
     fun `loreStats reports loaded category and entry counts`() {
         val (vm, _) = newViewModel()
         assertEquals(LoreStats(categories = 31, entries = 31), vm.loreStats.value)
+    }
+
+    @Test
+    fun `SavedStateHandle restores Adventure draft locks and savedId across process death`() = runTest {
+        val handle = SavedStateHandle()
+        val dao = FakeHistoryDao()
+        val vm1 = AdventureViewModel(
+            lore = sampleLore,
+            history = HistoryRepository(dao),
+            rng = Random(42),
+            savedStateHandle = handle,
+        )
+        vm1.generate(GeneratorKind.ADVENTURE)
+        vm1.toggleAdventureSlotLock(AdventureSlot.SITE)
+        vm1.toggleAdventureSlotLock(AdventureSlot.ITEM)
+        vm1.saveCurrent()
+        val expected = vm1.output.value!!
+
+        // Simulate process recreation with a brand-new ViewModel using the same SavedStateHandle.
+        val vm2 = AdventureViewModel(
+            lore = sampleLore,
+            history = HistoryRepository(dao),
+            rng = Random(99),
+            savedStateHandle = handle,
+        )
+        val restored = vm2.output.value
+        assertEquals(expected, restored)
+        assertEquals(setOf(AdventureSlot.SITE, AdventureSlot.ITEM), restored?.adventureDraft?.locked)
+        assertTrue(restored!!.isSaved)
+    }
+
+    @Test
+    fun `SavedStateHandle restores Roll 5 batch items and per-item savedIds`() = runTest {
+        val handle = SavedStateHandle()
+        val dao = FakeHistoryDao()
+        val vm1 = AdventureViewModel(
+            lore = sampleLore,
+            history = HistoryRepository(dao),
+            rng = Random(42),
+            savedStateHandle = handle,
+        )
+        vm1.generate(GeneratorKind.ITEM, base = "Relic", materialChoice = 1, count = 5)
+        vm1.saveBatchItems(setOf(1, 3))
+        val expected = vm1.output.value!!
+
+        val vm2 = AdventureViewModel(
+            lore = sampleLore,
+            history = HistoryRepository(dao),
+            rng = Random(99),
+            savedStateHandle = handle,
+        )
+        val restored = vm2.output.value!!
+        assertEquals(expected, restored)
+        assertEquals(5, restored.batchItems.size)
+        assertFalse(restored.batchItems[0].isSaved)
+        assertTrue(restored.batchItems[1].isSaved)
+        assertTrue(restored.batchItems[3].isSaved)
     }
 }

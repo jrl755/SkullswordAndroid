@@ -7,7 +7,11 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.net.Uri
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasClickAction
@@ -441,5 +445,23 @@ class GeneratorAndHistoryScreenTest {
 
         assertEquals(ThemeMode.DARK, selectedTheme)
         assertEquals(ThemeMode.DARK, prefs.load())
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w840dp-h520dp")
+    fun `GeneratorScreen uses two-pane layout on wide landscape and tablet screens`() {
+        val (vm, _) = newViewModel()
+        composeRule.setContent {
+            SkullswordTheme {
+                Box(modifier = Modifier.size(width = 840.dp, height = 520.dp)) {
+                    GeneratorScreen(viewModel = vm)
+                }
+            }
+        }
+
+        composeRule.onNodeWithTag("two_pane_layout").assertIsDisplayed()
+        composeRule.onNodeWithText("Geographic Location").performClick()
+        composeRule.onNodeWithTag("output_card").assertIsDisplayed()
+        composeRule.onNodeWithTag("output_text").assertTextContains("The ", substring = true)
     }
 }

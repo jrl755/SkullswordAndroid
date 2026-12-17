@@ -1,15 +1,22 @@
 package com.jrl755.skullsword.ui
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.Clipboard
 import androidx.core.net.toUri
 import com.jrl755.skullsword.R
 import com.jrl755.skullsword.data.HistoryEntity
 import java.time.ZoneId
 import java.util.Locale
+
+internal suspend fun Clipboard.copyPlainText(text: String) {
+    setClipEntry(ClipEntry(ClipData.newPlainText("Skullsword", text)))
+}
 
 internal fun buildQuickShareIntent(context: Context, subject: String, body: String): Intent {
     val baseSend = Intent(Intent.ACTION_SEND).apply {

@@ -33,13 +33,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -60,7 +59,7 @@ internal fun rememberExportDispatcher(
     onShowMessage: (String) -> Unit,
 ): ExportDispatcher {
     val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val noEmailMsg = stringResource(R.string.snackbar_no_email_app)
     val noSmsMsg = stringResource(R.string.snackbar_no_sms_app)
@@ -88,17 +87,17 @@ internal fun rememberExportDispatcher(
         }
     }
 
-    return remember(context, clipboard, createDocumentLauncher, noEmailMsg, noSmsMsg, copiedMsg) {
+    return remember(context, clipboard, scope, createDocumentLauncher, noEmailMsg, noSmsMsg, copiedMsg) {
         ExportDispatcher(
             sendTextMessage = { body ->
                 if (!textAdventureMessage(context, body)) {
-                    clipboard.setText(AnnotatedString(body))
+                    scope.launch { clipboard.copyPlainText(body) }
                     onShowMessage(noSmsMsg)
                 }
             },
             sendEmail = { subject, body ->
                 if (!emailAdventureText(context, subject, body)) {
-                    clipboard.setText(AnnotatedString(body))
+                    scope.launch { clipboard.copyPlainText(body) }
                     onShowMessage(noEmailMsg)
                 }
             },
@@ -108,7 +107,7 @@ internal fun rememberExportDispatcher(
             },
             sendQuickShare = { subject, body ->
                 if (!quickShareAdventureText(context, subject, body)) {
-                    clipboard.setText(AnnotatedString(body))
+                    scope.launch { clipboard.copyPlainText(body) }
                     onShowMessage(copiedMsg)
                 }
             },

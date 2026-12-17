@@ -9,6 +9,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -54,6 +55,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -62,7 +64,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -74,7 +76,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -82,6 +83,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jrl755.skullsword.R
 import com.jrl755.skullsword.domain.AdventureDraft
 import com.jrl755.skullsword.domain.AdventureSlot
+import kotlinx.coroutines.launch
 
 @Composable
 fun GeneratorScreen(
@@ -101,7 +103,8 @@ fun GeneratorScreen(
         .getOrDefault(ItemMaterial.ANY)
     val buttonsEnabled = loreState is LoreLoadState.Ready
     val haptics = LocalHapticFeedback.current
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val exportDispatcher = rememberExportDispatcher(onShowMessage = onShowMessage)
     val copiedMsg = stringResource(R.string.snackbar_copied)
@@ -121,282 +124,350 @@ fun GeneratorScreen(
         }
     }
 
+    val controlsPane: @Composable () -> Unit = {
+        GeneratorControlsPane(
+            loreState = loreState,
+            baseWord = baseWord,
+            onBaseWordChange = { baseWord = it },
+            selectedMaterial = selectedMaterial,
+            onSelectMaterial = { selectedMaterialName = it.name },
+            isBatchMode = isBatchMode,
+            onBatchModeChange = { isBatchMode = it },
+            buttonsEnabled = buttonsEnabled,
+            onRetryLoadLore = { viewModel.retryLoadLore() },
+            onRoll = ::roll,
+        )
+    }
+
+    val outputPane: @Composable () -> Unit = {
+        AnimatedContent(
+            targetState = output,
+            contentKey = { it?.let { o -> "${o.kind}:${o.isBatch}:${o.text}" } },
+            transitionSpec = {
+                (fadeIn() + slideInVertically { it / 12 }).togetherWith(fadeOut())
+            },
+            label = "generator_output",
+            modifier = Modifier.fillMaxWidth(),
+        ) { result ->
+            when {
+                result == null -> EmptyOutputCard()
+                result.isBatch -> BatchOutputCard(
+                    result = result,
+                    canGoBack = canGoBack,
+                    canGoForward = canGoForward,
+                    onPrevious = { viewModel.previousRoll() },
+                    onNext = { viewModel.nextRoll() },
+                    onRerollAll = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        viewModel.reroll()
+                    },
+                    onCopySelected = { texts ->
+                        val joined = texts.joinToString("\n\n")
+                        scope.launch { clipboard.copyPlainText(joined) }
+                        val msg = context.resources.getQuantityString(
+                            R.plurals.snackbar_copied_count,
+                            texts.size,
+                            texts.size,
+                        )
+                        onShowMessage(msg)
+                    },
+                    onSaveSelected = { indices ->
+                        if (indices.isEmpty()) {
+                            onShowMessage(selectToSaveMsg)
+                        } else {
+                            val newlySaved = viewModel.saveBatchItems(indices)
+                            if (newlySaved == 0) {
+                                onShowMessage(alreadySavedMsg)
+                            } else {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                val msg = context.resources.getQuantityString(
+                                    R.plurals.snackbar_saved_count,
+                                    newlySaved,
+                                    newlySaved,
+                                )
+                                onShowMessage(msg)
+                            }
+                        }
+                    },
+                    onTextMessageSelected = { texts ->
+                        exportDispatcher.sendTextMessage(texts.joinToString("\n\n"))
+                    },
+                    onEmailSelected = { texts ->
+                        exportDispatcher.sendEmail(result.kind.label, texts.joinToString("\n\n"))
+                    },
+                    onSaveToDriveSelected = { texts ->
+                        val slug = result.kind.name.lowercase()
+                        exportDispatcher.saveToDriveOrFiles(
+                            "skullsword-$slug.txt",
+                            texts.joinToString("\n\n"),
+                        )
+                    },
+                    onQuickShareSelected = { texts ->
+                        exportDispatcher.sendQuickShare(
+                            result.kind.label,
+                            texts.joinToString("\n\n"),
+                        )
+                    },
+                )
+                else -> SingleOutputCard(
+                    result = result,
+                    canGoBack = canGoBack,
+                    canGoForward = canGoForward,
+                    showAdventureParts = showAdventureParts,
+                    onToggleAdventureParts = { showAdventureParts = !showAdventureParts },
+                    onToggleSlotLock = { slot -> viewModel.toggleAdventureSlotLock(slot) },
+                    onRerollSlot = { slot ->
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        viewModel.rerollAdventureSlot(slot)
+                    },
+                    onPrevious = { viewModel.previousRoll() },
+                    onNext = { viewModel.nextRoll() },
+                    onReroll = {
+                        if (viewModel.reroll()) {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        } else {
+                            onShowMessage(unlockToRerollMsg)
+                        }
+                    },
+                    onCopy = {
+                        scope.launch { clipboard.copyPlainText(result.text) }
+                        onShowMessage(copiedMsg)
+                    },
+                    onSave = {
+                        if (result.isSaved) {
+                            onShowMessage(alreadySavedMsg)
+                        } else {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            viewModel.saveCurrent()
+                            onShowMessage(savedMsg)
+                        }
+                    },
+                    onTextMessage = {
+                        exportDispatcher.sendTextMessage(result.text)
+                    },
+                    onEmail = {
+                        exportDispatcher.sendEmail(result.kind.label, result.text)
+                    },
+                    onSaveToDrive = {
+                        val slug = result.kind.name.lowercase()
+                        exportDispatcher.saveToDriveOrFiles("skullsword-$slug.txt", result.text)
+                    },
+                    onQuickShare = {
+                        exportDispatcher.sendQuickShare(result.kind.label, result.text)
+                    },
+                )
+            }
+        }
+    }
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            when (val state = loreState) {
-                LoreLoadState.Loading -> {
-                    CircularProgressIndicator(modifier = Modifier.padding(vertical = 8.dp))
-                }
-                is LoreLoadState.Error -> {
-                    Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Text(
-                                state.message,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                            Button(onClick = { viewModel.retryLoadLore() }) {
-                                Text(stringResource(R.string.action_retry))
-                            }
-                        }
-                    }
-                }
-                LoreLoadState.Ready -> Unit
-            }
-
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.base_word_label),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                OutlinedTextField(
-                    value = baseWord,
-                    onValueChange = { baseWord = it },
-                    placeholder = { Text(stringResource(R.string.base_word_placeholder)) },
-                    trailingIcon = {
-                        if (baseWord.isNotEmpty()) {
-                            IconButton(onClick = { baseWord = "" }) {
-                                Icon(
-                                    Icons.Filled.Clear,
-                                    contentDescription = stringResource(R.string.cd_clear_base_word),
-                                )
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth().testTag("base_word_input"),
-                    singleLine = true,
-                )
-            }
-
-            AnimatedVisibility(visible = baseWord.isNotBlank()) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val isWideScreen = maxWidth >= TWO_PANE_BREAKPOINT
+            if (isWideScreen) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().testTag("material_picker_row"),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 20.dp, vertical = 8.dp)
+                        .testTag("two_pane_layout"),
+                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+                    verticalAlignment = Alignment.Top,
                 ) {
-                    Text(
-                        stringResource(R.string.item_material_label),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    ItemMaterial.entries.forEach { material ->
-                        FilterChip(
-                            selected = selectedMaterial == material,
-                            onClick = { selectedMaterialName = material.name },
-                            label = { Text(material.label) },
-                        )
+                    Column(
+                        modifier = Modifier
+                            .weight(0.45f)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        controlsPane()
+                    }
+                    Column(
+                        modifier = Modifier
+                            .weight(0.55f)
+                            .verticalScroll(rememberScrollState()),
+                    ) {
+                        outputPane()
                     }
                 }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    stringResource(R.string.roll_mode_label),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                FilterChip(
-                    selected = !isBatchMode,
-                    onClick = { isBatchMode = false },
-                    label = { Text(stringResource(R.string.roll_mode_single)) },
-                )
-                FilterChip(
-                    selected = isBatchMode,
-                    onClick = { isBatchMode = true },
-                    label = { Text(stringResource(R.string.roll_mode_batch)) },
-                )
-            }
-
-            // Compact 2x2 grid keeps the output card visible above the fold.
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                CategoryTileButton(
-                    kind = GeneratorKind.ITEM,
-                    enabled = buttonsEnabled,
-                    modifier = Modifier.weight(1f),
-                    onClick = { roll(GeneratorKind.ITEM) },
-                )
-                CategoryTileButton(
-                    kind = GeneratorKind.LOCATION,
-                    enabled = buttonsEnabled,
-                    modifier = Modifier.weight(1f),
-                    onClick = { roll(GeneratorKind.LOCATION) },
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                CategoryTileButton(
-                    kind = GeneratorKind.SITE,
-                    enabled = buttonsEnabled,
-                    modifier = Modifier.weight(1f),
-                    onClick = { roll(GeneratorKind.SITE) },
-                )
-                CategoryTileButton(
-                    kind = GeneratorKind.CREATURE,
-                    enabled = buttonsEnabled,
-                    modifier = Modifier.weight(1f),
-                    onClick = { roll(GeneratorKind.CREATURE) },
-                )
-            }
-
-            Button(
-                onClick = { roll(GeneratorKind.ADVENTURE) },
-                enabled = buttonsEnabled,
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-            ) {
-                Icon(
-                    painter = painterResource(GeneratorKind.ADVENTURE.iconRes),
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(GeneratorKind.ADVENTURE.label)
-            }
-
-            AnimatedContent(
-                targetState = output,
-                contentKey = { it?.let { o -> "${o.kind}:${o.isBatch}:${o.text}" } },
-                transitionSpec = {
-                    (fadeIn() + slideInVertically { it / 12 }).togetherWith(fadeOut())
-                },
-                label = "generator_output",
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            ) { result ->
-                when {
-                    result == null -> EmptyOutputCard()
-                    result.isBatch -> BatchOutputCard(
-                        result = result,
-                        canGoBack = canGoBack,
-                        canGoForward = canGoForward,
-                        onPrevious = { viewModel.previousRoll() },
-                        onNext = { viewModel.nextRoll() },
-                        onRerollAll = {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            viewModel.reroll()
-                        },
-                        onCopySelected = { texts ->
-                            val joined = texts.joinToString("\n\n")
-                            clipboard.setText(AnnotatedString(joined))
-                            val msg = context.resources.getQuantityString(
-                                R.plurals.snackbar_copied_count,
-                                texts.size,
-                                texts.size,
-                            )
-                            onShowMessage(msg)
-                        },
-                        onSaveSelected = { indices ->
-                            if (indices.isEmpty()) {
-                                onShowMessage(selectToSaveMsg)
-                            } else {
-                                val newlySaved = viewModel.saveBatchItems(indices)
-                                if (newlySaved == 0) {
-                                    onShowMessage(alreadySavedMsg)
-                                } else {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    val msg = context.resources.getQuantityString(
-                                        R.plurals.snackbar_saved_count,
-                                        newlySaved,
-                                        newlySaved,
-                                    )
-                                    onShowMessage(msg)
-                                }
-                            }
-                        },
-                        onTextMessageSelected = { texts ->
-                            exportDispatcher.sendTextMessage(texts.joinToString("\n\n"))
-                        },
-                        onEmailSelected = { texts ->
-                            exportDispatcher.sendEmail(result.kind.label, texts.joinToString("\n\n"))
-                        },
-                        onSaveToDriveSelected = { texts ->
-                            val slug = result.kind.name.lowercase()
-                            exportDispatcher.saveToDriveOrFiles(
-                                "skullsword-$slug.txt",
-                                texts.joinToString("\n\n"),
-                            )
-                        },
-                        onQuickShareSelected = { texts ->
-                            exportDispatcher.sendQuickShare(
-                                result.kind.label,
-                                texts.joinToString("\n\n"),
-                            )
-                        },
-                    )
-                    else -> SingleOutputCard(
-                        result = result,
-                        canGoBack = canGoBack,
-                        canGoForward = canGoForward,
-                        showAdventureParts = showAdventureParts,
-                        onToggleAdventureParts = { showAdventureParts = !showAdventureParts },
-                        onToggleSlotLock = { slot -> viewModel.toggleAdventureSlotLock(slot) },
-                        onRerollSlot = { slot ->
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            viewModel.rerollAdventureSlot(slot)
-                        },
-                        onPrevious = { viewModel.previousRoll() },
-                        onNext = { viewModel.nextRoll() },
-                        onReroll = {
-                            if (viewModel.reroll()) {
-                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            } else {
-                                onShowMessage(unlockToRerollMsg)
-                            }
-                        },
-                        onCopy = {
-                            clipboard.setText(AnnotatedString(result.text))
-                            onShowMessage(copiedMsg)
-                        },
-                        onSave = {
-                            if (result.isSaved) {
-                                onShowMessage(alreadySavedMsg)
-                            } else {
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                viewModel.saveCurrent()
-                                onShowMessage(savedMsg)
-                            }
-                        },
-                        onTextMessage = {
-                            exportDispatcher.sendTextMessage(result.text)
-                        },
-                        onEmail = {
-                            exportDispatcher.sendEmail(result.kind.label, result.text)
-                        },
-                        onSaveToDrive = {
-                            val slug = result.kind.name.lowercase()
-                            exportDispatcher.saveToDriveOrFiles("skullsword-$slug.txt", result.text)
-                        },
-                        onQuickShare = {
-                            exportDispatcher.sendQuickShare(result.kind.label, result.text)
-                        },
-                    )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    controlsPane()
+                    Spacer(Modifier.height(4.dp))
+                    outputPane()
                 }
             }
         }
+    }
+}
+
+private val TWO_PANE_BREAKPOINT = 600.dp
+
+@Composable
+private fun GeneratorControlsPane(
+    loreState: LoreLoadState,
+    baseWord: String,
+    onBaseWordChange: (String) -> Unit,
+    selectedMaterial: ItemMaterial,
+    onSelectMaterial: (ItemMaterial) -> Unit,
+    isBatchMode: Boolean,
+    onBatchModeChange: (Boolean) -> Unit,
+    buttonsEnabled: Boolean,
+    onRetryLoadLore: () -> Unit,
+    onRoll: (GeneratorKind) -> Unit,
+) {
+    when (loreState) {
+        LoreLoadState.Loading -> {
+            CircularProgressIndicator(modifier = Modifier.padding(vertical = 8.dp))
+        }
+        is LoreLoadState.Error -> {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        loreState.message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    Button(onClick = onRetryLoadLore) {
+                        Text(stringResource(R.string.action_retry))
+                    }
+                }
+            }
+        }
+        LoreLoadState.Ready -> Unit
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.base_word_label),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedTextField(
+            value = baseWord,
+            onValueChange = onBaseWordChange,
+            placeholder = { Text(stringResource(R.string.base_word_placeholder)) },
+            trailingIcon = {
+                if (baseWord.isNotEmpty()) {
+                    IconButton(onClick = { onBaseWordChange("") }) {
+                        Icon(
+                            Icons.Filled.Clear,
+                            contentDescription = stringResource(R.string.cd_clear_base_word),
+                        )
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth().testTag("base_word_input"),
+            singleLine = true,
+        )
+    }
+
+    AnimatedVisibility(visible = baseWord.isNotBlank()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().testTag("material_picker_row"),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.item_material_label),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ItemMaterial.entries.forEach { material ->
+                FilterChip(
+                    selected = selectedMaterial == material,
+                    onClick = { onSelectMaterial(material) },
+                    label = { Text(material.label) },
+                )
+            }
+        }
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(R.string.roll_mode_label),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FilterChip(
+            selected = !isBatchMode,
+            onClick = { onBatchModeChange(false) },
+            label = { Text(stringResource(R.string.roll_mode_single)) },
+        )
+        FilterChip(
+            selected = isBatchMode,
+            onClick = { onBatchModeChange(true) },
+            label = { Text(stringResource(R.string.roll_mode_batch)) },
+        )
+    }
+
+    // Compact 2x2 grid keeps the output card visible above the fold.
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        CategoryTileButton(
+            kind = GeneratorKind.ITEM,
+            enabled = buttonsEnabled,
+            modifier = Modifier.weight(1f),
+            onClick = { onRoll(GeneratorKind.ITEM) },
+        )
+        CategoryTileButton(
+            kind = GeneratorKind.LOCATION,
+            enabled = buttonsEnabled,
+            modifier = Modifier.weight(1f),
+            onClick = { onRoll(GeneratorKind.LOCATION) },
+        )
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        CategoryTileButton(
+            kind = GeneratorKind.SITE,
+            enabled = buttonsEnabled,
+            modifier = Modifier.weight(1f),
+            onClick = { onRoll(GeneratorKind.SITE) },
+        )
+        CategoryTileButton(
+            kind = GeneratorKind.CREATURE,
+            enabled = buttonsEnabled,
+            modifier = Modifier.weight(1f),
+            onClick = { onRoll(GeneratorKind.CREATURE) },
+        )
+    }
+
+    Button(
+        onClick = { onRoll(GeneratorKind.ADVENTURE) },
+        enabled = buttonsEnabled,
+        modifier = Modifier.fillMaxWidth().height(48.dp),
+    ) {
+        Icon(
+            painter = painterResource(GeneratorKind.ADVENTURE.iconRes),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(GeneratorKind.ADVENTURE.label)
     }
 }
 
