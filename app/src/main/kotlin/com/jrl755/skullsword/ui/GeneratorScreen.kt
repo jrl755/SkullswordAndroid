@@ -67,6 +67,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -292,11 +293,11 @@ fun GeneratorScreen(
                         onCopySelected = { texts ->
                             val joined = texts.joinToString("\n\n")
                             clipboard.setText(AnnotatedString(joined))
-                            val msg = if (texts.size > 1) {
-                                context.getString(R.string.snackbar_copied_count, texts.size)
-                            } else {
-                                copiedMsg
-                            }
+                            val msg = context.resources.getQuantityString(
+                                R.plurals.snackbar_copied_count,
+                                texts.size,
+                                texts.size,
+                            )
                             onShowMessage(msg)
                         },
                         onSaveSelected = { indices ->
@@ -304,18 +305,16 @@ fun GeneratorScreen(
                                 onShowMessage(selectToSaveMsg)
                             } else {
                                 val newlySaved = viewModel.saveBatchItems(indices)
-                                when {
-                                    newlySaved == 0 -> onShowMessage(alreadySavedMsg)
-                                    newlySaved == 1 -> {
-                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        onShowMessage(savedMsg)
-                                    }
-                                    else -> {
-                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        onShowMessage(
-                                            context.getString(R.string.snackbar_saved_count, newlySaved),
-                                        )
-                                    }
+                                if (newlySaved == 0) {
+                                    onShowMessage(alreadySavedMsg)
+                                } else {
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    val msg = context.resources.getQuantityString(
+                                        R.plurals.snackbar_saved_count,
+                                        newlySaved,
+                                        newlySaved,
+                                    )
+                                    onShowMessage(msg)
                                 }
                             }
                         },
@@ -646,7 +645,7 @@ private fun AdventureBuilderSection(
 ) {
     val lockedCount = draft.locked.size
     val toggleLabel = if (lockedCount > 0) {
-        stringResource(R.string.customize_parts_locked, lockedCount)
+        pluralStringResource(R.plurals.customize_parts_locked, lockedCount, lockedCount)
     } else {
         stringResource(R.string.customize_parts)
     }
@@ -789,7 +788,11 @@ private fun BatchOutputCard(
                     text = if (selectedIndices.isEmpty()) {
                         stringResource(R.string.batch_tap_to_select)
                     } else {
-                        stringResource(R.string.batch_selected_count, selectedIndices.size)
+                        pluralStringResource(
+                            R.plurals.batch_selected_count,
+                            selectedIndices.size,
+                            selectedIndices.size,
+                        )
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = if (selectedIndices.isEmpty()) {

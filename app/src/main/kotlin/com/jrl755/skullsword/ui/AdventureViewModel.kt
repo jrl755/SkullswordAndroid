@@ -60,6 +60,8 @@ sealed interface LoreLoadState {
     data class Error(val message: String) : LoreLoadState
 }
 
+data class LoreStats(val categories: Int, val entries: Int)
+
 data class BatchRollItem(
     val kind: GeneratorKind,
     val text: String,
@@ -110,6 +112,9 @@ class AdventureViewModel(
     )
     val loreState: StateFlow<LoreLoadState> = _loreState.asStateFlow()
 
+    private val _loreStats = MutableStateFlow(initialLore?.toStats())
+    val loreStats: StateFlow<LoreStats?> = _loreStats.asStateFlow()
+
     private val _output = MutableStateFlow<GeneratorOutput?>(null)
     val output: StateFlow<GeneratorOutput?> = _output.asStateFlow()
 
@@ -143,6 +148,7 @@ class AdventureViewModel(
             runCatching { loreLoader() }
                 .onSuccess { lore ->
                     loadedLore = lore
+                    _loreStats.value = lore.toStats()
                     _loreState.value = LoreLoadState.Ready
                 }
                 .onFailure { error ->
@@ -348,14 +354,22 @@ class AdventureViewModel(
     }
 
     fun deleteHistoryEntry(id: Long) {
+        deleteHistoryEntries(listOf(id))
+    }
+
+    fun deleteHistoryEntries(ids: Collection<Long>) {
+        val idSet = ids.toSet()
+        if (idSet.isEmpty()) return
         viewModelScope.launch {
-            history.delete(id)
+            for (id in idSet) {
+                history.delete(id)
+            }
             updateAllRolls { roll ->
-                val clearedSingle = if (roll.savedId == id) roll.copy(savedId = null) else roll
-                if (clearedSingle.batchItems.any { it.savedId == id }) {
+                val clearedSingle = if (roll.savedId in idSet) roll.copy(savedId = null) else roll
+                if (clearedSingle.batchItems.any { it.savedId in idSet }) {
                     clearedSingle.copy(
                         batchItems = clearedSingle.batchItems.map { item ->
-                            if (item.savedId == id) item.copy(savedId = null) else item
+                            if (item.savedId in idSet) item.copy(savedId = null) else item
                         },
                     )
                 } else {
@@ -372,33 +386,40 @@ class AdventureViewModel(
     }
 
     fun restoreHistoryEntry(entry: HistoryEntity) {
+        restoreHistoryEntries(listOf(entry))
+    }
+
+    fun restoreHistoryEntries(entries: List<HistoryEntity>) {
+        if (entries.isEmpty()) return
         viewModelScope.launch {
-            val newId = history.save(
-                kind = entry.kind,
-                text = entry.text,
-                generatedAt = entry.generatedAt,
-                note = entry.note,
-            )
-            updateAllRolls { roll ->
-                val updatedSingle = if (!roll.isBatch && !roll.isSaved &&
-                    roll.kind.name == entry.kind && roll.text == entry.text
-                ) {
-                    roll.copy(savedId = newId)
-                } else {
-                    roll
-                }
-                if (updatedSingle.batchItems.any { !it.isSaved && it.kind.name == entry.kind && it.text == entry.text }) {
-                    updatedSingle.copy(
-                        batchItems = updatedSingle.batchItems.map { item ->
-                            if (!item.isSaved && item.kind.name == entry.kind && item.text == entry.text) {
-                                item.copy(savedId = newId)
-                            } else {
-                                item
-                            }
-                        },
-                    )
-                } else {
-                    updatedSingle
+            for (entry in entries) {
+                val newId = history.save(
+                    kind = entry.kind,
+                    text = entry.text,
+                    generatedAt = entry.generatedAt,
+                    note = entry.note,
+                )
+                updateAllRolls { roll ->
+                    val updatedSingle = if (!roll.isBatch && !roll.isSaved &&
+                        roll.kind.name == entry.kind && roll.text == entry.text
+                    ) {
+                        roll.copy(savedId = newId)
+                    } else {
+                        roll
+                    }
+                    if (updatedSingle.batchItems.any { !it.isSaved && it.kind.name == entry.kind && it.text == entry.text }) {
+                        updatedSingle.copy(
+                            batchItems = updatedSingle.batchItems.map { item ->
+                                if (!item.isSaved && item.kind.name == entry.kind && item.text == entry.text) {
+                                    item.copy(savedId = newId)
+                                } else {
+                                    item
+                                }
+                            },
+                        )
+                    } else {
+                        updatedSingle
+                    }
                 }
             }
         }
@@ -455,6 +476,11 @@ class AdventureViewModel(
         _canGoBack.value = sessionIndex > 0
         _canGoForward.value = sessionIndex in 0 until sessionRolls.lastIndex
     }
+
+    private fun Lore.toStats(): LoreStats = LoreStats(
+        categories = size,
+        entries = values.sumOf { it.size },
+    )
 
     companion object {
         private const val MAX_SESSION_ROLLS = 50

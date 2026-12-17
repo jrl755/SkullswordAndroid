@@ -26,6 +26,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.jrl755.skullsword.FakeHistoryDao
 import com.jrl755.skullsword.SkullswordApp
 import com.jrl755.skullsword.data.HistoryRepository
+import com.jrl755.skullsword.data.ThemeMode
+import com.jrl755.skullsword.data.ThemePreferences
 import com.jrl755.skullsword.sampleLore
 import com.jrl755.skullsword.ui.theme.SkullswordTheme
 import org.junit.Assert.assertEquals
@@ -348,10 +350,17 @@ class GeneratorAndHistoryScreenTest {
         val smsBody = smsIntent.getStringExtra("sms_body").orEmpty()
         assertTrue("expected selected Chalice in SMS body: $smsBody", "Chalice" in smsBody)
         assertFalse("did not expect unselected Wyvern in SMS body: $smsBody", "Wyvern" in smsBody)
+        assertFalse("SMS should use plain text without Markdown headers: $smsBody", "#" in smsBody)
 
-        // Verify Select all and Clear controls.
+        // Delete only the selected item and verify the unselected one remains.
+        composeRule.onNodeWithTag("history_delete_selected_button").performClick()
+        composeRule.onNodeWithText("Saved Adventures (1)").assertIsDisplayed()
+        assertEquals(1, vm.savedHistory.value.size)
+        assertTrue("Wyvern" in vm.savedHistory.value.single().text)
+
+        // Verify Select all and Clear controls on remaining item.
         composeRule.onNodeWithText("Select all").performClick()
-        composeRule.onNodeWithText("2 selected").assertIsDisplayed()
+        composeRule.onNodeWithText("1 selected").assertIsDisplayed()
         composeRule.onNodeWithText("Clear").performClick()
         composeRule.onNodeWithText("Tap items to select").assertIsDisplayed()
     }
@@ -401,5 +410,36 @@ class GeneratorAndHistoryScreenTest {
         assertEquals(Intent.ACTION_SENDTO, smsIntent.action)
         assertEquals(Uri.parse("smsto:"), smsIntent.data)
         assertEquals(expectedText, smsIntent.getStringExtra("sms_body"))
+    }
+
+    @Test
+    fun `Settings sheet switches theme mode and ThemePreferences persists choice`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = ThemePreferences(context)
+        prefs.save(ThemeMode.SYSTEM)
+        assertEquals(ThemeMode.SYSTEM, prefs.load())
+
+        val (vm, _) = newViewModel()
+        var selectedTheme = ThemeMode.SYSTEM
+        composeRule.setContent {
+            SkullswordTheme {
+                SkullswordApp(
+                    viewModel = vm,
+                    themeMode = selectedTheme,
+                    onSelectTheme = { mode ->
+                        selectedTheme = mode
+                        prefs.save(mode)
+                    },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Forge").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_button").performClick()
+        composeRule.onNodeWithText("Settings & About").assertIsDisplayed()
+        composeRule.onNodeWithTag("theme_mode_DARK").performClick()
+
+        assertEquals(ThemeMode.DARK, selectedTheme)
+        assertEquals(ThemeMode.DARK, prefs.load())
     }
 }

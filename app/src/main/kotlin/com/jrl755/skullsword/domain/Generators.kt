@@ -34,6 +34,19 @@ private fun String.looksPlural(): Boolean {
         !lower.endsWith("us")
 }
 
+private val vowelSoundExceptions = listOf("one", "uni", "use", "usu", "eur")
+
+internal fun String.fixIndefiniteArticle(): String {
+    if (!startsWith("a ", ignoreCase = true) || length <= 2) return this
+    val rest = substring(2)
+    val lowerRest = rest.lowercase()
+    val startsWithVowel = lowerRest[0] in "aeiou"
+    val isConsonantSoundException = vowelSoundExceptions.any { lowerRest.startsWith(it) }
+    if (!startsWithVowel || isConsonantSoundException) return this
+    val article = if (this[0].isUpperCase()) "An " else "an "
+    return article + rest
+}
+
 data class SiteOutput(val final: String, val inClause: String)
 
 fun createCreature(rng: Random, lore: Lore, base: String = ""): String {
@@ -50,9 +63,9 @@ fun createSetup(rng: Random, lore: Lore, localPerson: String): String {
     val howMet = lore.getValue("how_met_list").pickTrimmed(rng)
     val howTravel = lore.getValue("how_travel_list").pickTrimmed(rng)
     val howTell = lore.getValue("how_tell_list").pickTrimmed(rng)
-    val dayDescription = lore.getValue("day_desc_list").pickTrimmed(rng)
+    val dayDescription = lore.getValue("day_desc_list").pickTrimmed(rng).fixIndefiniteArticle()
     val dayTime = lore.getValue("time_list").pickTrimmed(rng)
-    val personDescription = lore.getValue("person_desc_list").pickTrimmed(rng)
+    val personDescription = lore.getValue("person_desc_list").pickTrimmed(rng).fixIndefiniteArticle()
     val meeting = lore.getValue("meeting_list").pickTrimmed(rng)
     val proximity = lore.getValue("proximity_list").pickTrimmed(rng)
     val travelTime = if (rng.weightedChoice(listOf(50 to "days", 50 to "weeks")) == "days") {

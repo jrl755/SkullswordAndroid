@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
 import com.jrl755.skullsword.R
 import com.jrl755.skullsword.data.HistoryEntity
 import java.time.ZoneId
@@ -49,7 +50,7 @@ internal fun quickShareAdventureText(context: Context, subject: String, body: St
  */
 internal fun buildEmailIntent(subject: String, body: String): Intent =
     Intent(Intent.ACTION_SENDTO).apply {
-        data = Uri.parse("mailto:")
+        data = "mailto:".toUri()
         putExtra(Intent.EXTRA_SUBJECT, subject)
         putExtra(Intent.EXTRA_TEXT, body)
     }
@@ -60,7 +61,7 @@ internal fun buildEmailIntent(subject: String, body: String): Intent =
  */
 internal fun buildSmsIntent(body: String): Intent =
     Intent(Intent.ACTION_SENDTO).apply {
-        data = Uri.parse("smsto:")
+        data = "smsto:".toUri()
         putExtra("sms_body", body)
     }
 
@@ -99,6 +100,28 @@ internal fun writeExportToUri(context: Context, uri: Uri, content: String): Resu
         } ?: error("Unable to open destination file")
     }
 
+/** Clean plain-text formatting for SMS / text messages without Markdown syntax. */
+internal fun formatHistoryAsPlainText(entries: List<HistoryEntity>): String = buildString {
+    entries.forEachIndexed { index, entry ->
+        if (index > 0) {
+            appendLine()
+            appendLine()
+        }
+        val label = GeneratorKind.displayLabel(entry.kind)
+        if (entries.size > 1) {
+            appendLine("${index + 1}. $label")
+        } else {
+            appendLine(label)
+        }
+        append(entry.text)
+        if (entry.note.isNotBlank()) {
+            appendLine()
+            append("Note: ${entry.note.trim()}")
+        }
+    }
+}
+
+/** Structured Markdown formatting for Drive `.md` exports, Email, and campaign notes. */
 internal fun formatHistoryAsMarkdown(
     entries: List<HistoryEntity>,
     zoneId: ZoneId = ZoneId.systemDefault(),
@@ -117,17 +140,3 @@ internal fun formatHistoryAsMarkdown(
         }
     }
 }.trimEnd()
-
-internal fun emailHistoryMarkdown(context: Context, entries: List<HistoryEntity>): Boolean {
-    if (entries.isEmpty()) return false
-    val subject = if (entries.size == 1) {
-        GeneratorKind.displayLabel(entries.single().kind)
-    } else {
-        context.getString(R.string.share_export_subject)
-    }
-    return emailAdventureText(
-        context = context,
-        subject = subject,
-        body = formatHistoryAsMarkdown(entries),
-    )
-}

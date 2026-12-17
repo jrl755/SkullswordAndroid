@@ -49,6 +49,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -111,7 +112,7 @@ fun HistoryScreen(
         ExportBottomSheet(
             onDismissRequest = { showExportMenu = false },
             onTextMessage = {
-                exportDispatcher.sendTextMessage(formatHistoryAsMarkdown(exportTargets))
+                exportDispatcher.sendTextMessage(formatHistoryAsPlainText(exportTargets))
             },
             onEmail = {
                 exportDispatcher.sendEmail(subject, formatHistoryAsMarkdown(exportTargets))
@@ -162,7 +163,6 @@ fun HistoryScreen(
         if (history.isEmpty()) {
             EmptyHistory()
         } else {
-            val copiedMsg = stringResource(R.string.snackbar_copied)
             val deletedMsg = stringResource(R.string.snackbar_deleted)
             val noteSavedMsg = stringResource(R.string.snackbar_note_saved)
             val undoLabel = stringResource(R.string.action_undo)
@@ -253,22 +253,46 @@ fun HistoryScreen(
                                 clipboard.setText(
                                     AnnotatedString(formatHistoryAsMarkdown(exportTargets)),
                                 )
-                                val msg = if (exportTargets.size > 1) {
-                                    context.getString(R.string.snackbar_copied_count, exportTargets.size)
-                                } else {
-                                    copiedMsg
-                                }
+                                val msg = context.resources.getQuantityString(
+                                    R.plurals.snackbar_copied_count,
+                                    exportTargets.size,
+                                    exportTargets.size,
+                                )
                                 onShowSnackbar(msg, null, null)
                             },
                         ) {
                             Text(stringResource(R.string.action_copy))
                         }
                     }
-                    TextButton(
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                        onClick = { showClearConfirm = true },
-                    ) {
-                        Text(stringResource(R.string.action_clear_all))
+                    if (visibleSelectedEntries.isNotEmpty()) {
+                        TextButton(
+                            modifier = Modifier.testTag("history_delete_selected_button"),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                            onClick = {
+                                val deletedBatch = visibleSelectedEntries.toList()
+                                val deletedIds = deletedBatch.map { it.id }
+                                if (editingEntryId in deletedIds) editingEntryId = null
+                                selectedIds = selectedIds.filterNot { it in deletedIds }
+                                viewModel.deleteHistoryEntries(deletedIds)
+                                val msg = context.resources.getQuantityString(
+                                    R.plurals.snackbar_deleted_count,
+                                    deletedBatch.size,
+                                    deletedBatch.size,
+                                )
+                                onShowSnackbar(msg, undoLabel) {
+                                    viewModel.restoreHistoryEntries(deletedBatch)
+                                }
+                            },
+                        ) {
+                            Text(stringResource(R.string.action_delete))
+                        }
+                    } else {
+                        TextButton(
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                            onClick = { showClearConfirm = true },
+                        ) {
+                            Text(stringResource(R.string.action_clear_all))
+                        }
                     }
                 }
 
@@ -281,7 +305,11 @@ fun HistoryScreen(
                             text = if (visibleSelectedEntries.isEmpty()) {
                                 stringResource(R.string.batch_tap_to_select)
                             } else {
-                                stringResource(R.string.batch_selected_count, visibleSelectedEntries.size)
+                                pluralStringResource(
+                                    R.plurals.batch_selected_count,
+                                    visibleSelectedEntries.size,
+                                    visibleSelectedEntries.size,
+                                )
                             },
                             style = MaterialTheme.typography.labelMedium,
                             color = if (visibleSelectedEntries.isEmpty()) {

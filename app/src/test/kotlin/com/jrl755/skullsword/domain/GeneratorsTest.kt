@@ -234,4 +234,16 @@ class GeneratorsTest {
         assertEquals(initial.item, updated.item)
         assertTrue("expected creature to reroll", initial.creature != updated.creature)
     }
+
+    @Test
+    fun `fixIndefiniteArticle fixes a overcast while keeping consonant-sound exceptions`() {
+        assertEquals("an overcast", "a overcast".fixIndefiniteArticle())
+        assertEquals("An eerie", "A eerie".fixIndefiniteArticle())
+        assertEquals("a one-eyed", "a one-eyed".fixIndefiniteArticle())
+        assertEquals("a warm", "a warm".fixIndefiniteArticle())
+
+        val overcastLore = sampleLore + mapOf("day_desc_list" to listOf("a overcast"))
+        val setup = createSetup(Random(0), overcastLore, "bard")
+        assertTrue("expected 'On an overcast' in: $setup", setup.startsWith("On an overcast "))
+    }
 }

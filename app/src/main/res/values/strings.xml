@@ -2,10 +2,26 @@
     <string name="app_name">Skullsword\'s Adventure Creator</string>
 
     <!-- Navigation & Top Bar -->
-    <string name="nav_generate">Generate</string>
+    <string name="nav_forge">Forge</string>
     <string name="nav_history">History</string>
-    <string name="title_generate">Skullsword</string>
+    <string name="title_forge">Skullsword</string>
     <string name="title_history">Saved Adventures</string>
+    <string name="cd_settings">Settings and about</string>
+
+    <!-- Settings & About -->
+    <string name="settings_title">Settings &amp; About</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+    <plurals name="settings_lore_stats">
+        <item quantity="one">%1$,d handcrafted prompt across %2$d tables</item>
+        <item quantity="other">%1$,d handcrafted prompts across %2$d tables</item>
+    </plurals>
+    <string name="settings_privacy_title">Privacy</string>
+    <string name="settings_privacy_body">Completely offline. No accounts, analytics, or network access. Saved adventures stay in on-device storage.</string>
 
     <!-- Generator Screen -->
     <string name="base_word_label">Base word (optional)</string>
@@ -27,23 +43,23 @@
     <string name="action_saved">Saved</string>
     <string name="action_share">Share</string>
     <string name="batch_tap_to_select">Tap items to select</string>
-    <string name="batch_selected_count">%1$d selected</string>
+    <plurals name="batch_selected_count">
+        <item quantity="one">1 selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
     <string name="action_select_all">Select all</string>
     <string name="action_clear_selection">Clear</string>
     <string name="batch_saved_badge">Saved</string>
     <string name="cd_reroll">Reroll</string>
-    <string name="cd_reroll_batch">Reroll batch</string>
     <string name="cd_copy">Copy</string>
-    <string name="cd_copy_all">Copy all</string>
-    <string name="cd_copy_option">Copy option %1$d</string>
     <string name="cd_save_to_history">Save to history</string>
     <string name="cd_saved_to_history">Saved to history</string>
-    <string name="cd_save_option">Save option %1$d</string>
-    <string name="cd_saved_option">Saved option %1$d</string>
     <string name="cd_share">Share</string>
-    <string name="cd_share_all">Share all</string>
     <string name="customize_parts">Customize parts</string>
-    <string name="customize_parts_locked">Customize parts (%1$d locked)</string>
+    <plurals name="customize_parts_locked">
+        <item quantity="one">Customize parts (1 locked)</item>
+        <item quantity="other">Customize parts (%1$d locked)</item>
+    </plurals>
     <string name="cd_expand_parts">Expand parts</string>
     <string name="cd_collapse_parts">Collapse parts</string>
     <string name="cd_lock_slot">Lock %1$s</string>
@@ -61,15 +77,14 @@
     <string name="action_save_to_drive">Drive</string>
     <string name="action_quick_share">Quick Share</string>
     <string name="export_sheet_title">Share</string>
-    <string name="action_export">Export</string>
+    <string name="action_delete">Delete</string>
     <string name="action_clear_all">Clear all</string>
     <string name="action_clear_filters">Clear filters</string>
     <string name="empty_history_title">No saved adventures yet.</string>
-    <string name="empty_history_body">Generate something on the Generate tab, then tap the star to save it.</string>
+    <string name="empty_history_body">Generate something on the Forge tab, then tap Save.</string>
     <string name="empty_filtered_title">No matching adventures.</string>
     <string name="empty_filtered_body">Try another search term or clear your category filter.</string>
     <string name="cd_edit_note">Edit note</string>
-    <string name="cd_email">Email</string>
     <string name="cd_delete">Delete</string>
     <string name="note_prefix">Note: %1$s</string>
 
@@ -83,13 +98,23 @@
 
     <!-- Snackbars & Share -->
     <string name="snackbar_copied">Copied to clipboard</string>
-    <string name="snackbar_copied_count">Copied %1$d items to clipboard</string>
+    <plurals name="snackbar_copied_count">
+        <item quantity="one">Copied to clipboard</item>
+        <item quantity="other">Copied %1$d items to clipboard</item>
+    </plurals>
     <string name="snackbar_saved">Saved to history</string>
-    <string name="snackbar_saved_count">Saved %1$d items to history</string>
+    <plurals name="snackbar_saved_count">
+        <item quantity="one">Saved to history</item>
+        <item quantity="other">Saved %1$d items to history</item>
+    </plurals>
     <string name="snackbar_already_saved">Already saved to history</string>
     <string name="snackbar_select_to_save">Tap one or more items to save</string>
     <string name="snackbar_unlock_to_reroll">Unlock at least one part to reroll</string>
     <string name="snackbar_deleted">Deleted from history</string>
+    <plurals name="snackbar_deleted_count">
+        <item quantity="one">Deleted from history</item>
+        <item quantity="other">Deleted %1$d items from history</item>
+    </plurals>
     <string name="snackbar_history_cleared">History cleared</string>
     <string name="snackbar_note_saved">Note updated</string>
     <string name="snackbar_no_email_app">No email app found — copied export to clipboard</string>
@@ -97,6 +122,5 @@
     <string name="snackbar_saved_to_file">Saved to file</string>
     <string name="snackbar_save_file_failed">Could not save file</string>
     <string name="action_undo">Undo</string>
-    <string name="share_chooser_title">Share adventure</string>
     <string name="share_export_subject">Skullsword Saved Adventures</string>
 </resources>

@@ -413,4 +413,51 @@ class AdventureViewModelTest {
         assertTrue("## Monstrous Creature — May 12, 2026 3:30 PM" in md)
         assertTrue("The Dark Hydra" in md)
     }
+
+    @Test
+    fun `formatHistoryAsPlainText omits Markdown markers and keeps notes readable`() {
+        val plain = formatHistoryAsPlainText(
+            entries = listOf(
+                HistoryEntity(id = 1, kind = "ITEM", text = "The Iron Blade", generatedAt = 1_000L, note = "Boss loot"),
+                HistoryEntity(id = 2, kind = "CREATURE", text = "The Dark Hydra", generatedAt = 2_000L, note = ""),
+            ),
+        )
+        assertFalse("did not expect Markdown heading in plain text: $plain", "#" in plain)
+        assertFalse("did not expect Markdown blockquote in plain text: $plain", ">" in plain)
+        assertTrue("1. Item of Mystery" in plain)
+        assertTrue("The Iron Blade" in plain)
+        assertTrue("Note: Boss loot" in plain)
+        assertTrue("2. Monstrous Creature" in plain)
+        assertTrue("The Dark Hydra" in plain)
+    }
+
+    @Test
+    fun `deleteHistoryEntries and restoreHistoryEntries handle multiple items`() = runTest {
+        val (vm, _) = newViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.savedHistory.collect {}
+        }
+
+        vm.generate(GeneratorKind.ITEM)
+        vm.saveCurrent()
+        vm.generate(GeneratorKind.LOCATION)
+        vm.saveCurrent()
+        vm.generate(GeneratorKind.CREATURE)
+        vm.saveCurrent()
+
+        val initial = vm.savedHistory.value
+        assertEquals(3, initial.size)
+        val toDelete = initial.take(2)
+        vm.deleteHistoryEntries(toDelete.map { it.id })
+        assertEquals(1, vm.savedHistory.value.size)
+
+        vm.restoreHistoryEntries(toDelete)
+        assertEquals(3, vm.savedHistory.value.size)
+    }
+
+    @Test
+    fun `loreStats reports loaded category and entry counts`() {
+        val (vm, _) = newViewModel()
+        assertEquals(LoreStats(categories = 31, entries = 31), vm.loreStats.value)
+    }
 }
