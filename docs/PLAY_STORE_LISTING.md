@@ -62,7 +62,7 @@ BUILT FOR REAL TABLETOP SESSIONS
 |---|---|---|
 | **App icon** | 512 × 512 px, 32-bit PNG, ≤ 1 MB | [docs/store-assets/icon-512x512.png](store-assets/icon-512x512.png) |
 | **Feature graphic** | 1024 × 500 px, 24-bit PNG (no alpha) or JPEG, ≤ 15 MB | [docs/store-assets/feature-graphic-1024x500.png](store-assets/feature-graphic-1024x500.png) |
-| **Phone screenshots** | 2–8 PNG/JPEG screenshots, 16:9 or 9:16 (min 320 px, max 3840 px) | Capture on device or Pixel emulator (see recommended shots below) |
+| **Phone screenshots** | 2–8 PNG/JPEG screenshots, ≤ 2:1 ratio (9:16 recommended), 24-bit RGB | [docs/store-assets/screenshots/play-store/](store-assets/screenshots/play-store/) (6 framed 1080×1920 RGB PNGs) |
 | **Tablet screenshots (optional)** | 7-inch and/or 10-inch screenshots | Capture the two-pane landscape/tablet Forge layout |
 
 ### Recommended Phone Screenshots (capture 4–6)
