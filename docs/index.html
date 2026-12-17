@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Skullsword's Adventure Creator</title>
+  <meta name="description" content="Offline tabletop RPG generator for Android — 4,023 handcrafted lore prompts, Lock &amp; Reroll adventure builder, Roll 5 batch mode, and zero tracking.">
+  <style>
+    :root {
+      --bg-light: #faf6ee;
+      --bg-dark: #131424;
+      --surface-light: #f6f1e6;
+      --surface-dark: #1a1b2e;
+      --text-light: #1c1b18;
+      --text-dark: #f3efe6;
+      --muted-light: #4c463b;
+      --muted-dark: #c6c5d6;
+      --accent-light: #8c5a18;
+      --accent-dark: #e0a458;
+      --border-light: #d2c8b6;
+      --border-dark: #343654;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --border: var(--border-light);
+
+      color-scheme: light dark;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 4rem;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+    }
+
+    main {
+      max-width: 48rem;
+      margin: 0 auto;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 2.25rem;
+    }
+
+    .banner {
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 28px rgb(0 0 0 / 0.25);
+    }
+
+    h1 {
+      margin: 1.5rem 0 0.5rem;
+      font-family: Georgia, "Palatino Linotype", Palatino, serif;
+      font-size: clamp(1.75rem, 4.5vw, 2.3rem);
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    .tagline {
+      margin: 0 auto;
+      max-width: 36rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-family: Georgia, "Palatino Linotype", Palatino, serif;
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 1.35rem;
+    }
+
+    li + li {
+      margin-top: 0.5rem;
+    }
+
+    a {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <img class="banner" src="store-assets/feature-graphic-1024x500.png" alt="Skullsword's Adventure Creator — Offline Tabletop RPG Generator" width="1024" height="500">
+      <h1>Skullsword's Adventure Creator</h1>
+      <p class="tagline">
+        An offline tabletop RPG inspiration engine for Android — 4,023 handcrafted lore prompts across 31 curated tables, with zero ads and zero tracking.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Highlights</h2>
+      <ul>
+        <li><strong>Five Generators:</strong> Full Adventure, Item of Mystery, Geographic Location, Adventure Site, and Monstrous Creature.</li>
+        <li><strong>Lock &amp; Reroll Builder:</strong> Lock the parts of a Full Adventure you love and reroll only the rest.</li>
+        <li><strong>Roll 5 &amp; Multi-Select:</strong> Batch-roll five ideas at once and copy, save, or share your favorites.</li>
+        <li><strong>Saved Adventures &amp; Notes:</strong> Search, filter, attach inline campaign notes, and share via Text, Email, Google Drive, or Quick Share.</li>
+        <li><strong>100% Offline &amp; Private:</strong> No internet permission, no accounts, no analytics, and no ads.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p><a href="privacy-policy.html">Privacy Policy</a></p>
+    </footer>
+  </main>
+</body>
+</html>
