@@ -20,10 +20,11 @@ All port and product-polish phases complete:
 - RFC-4180 CSV lore loader (`lore.csv`: 31 categories, 4,023 entries) with async IO loading
 - All six adventure/fantasy generators ported with distribution trip-wires, clean prose grammar, and structured `AdventureDraft` per-slot Lock & Reroll
 - Custom Skullsword Material 3 theme (forged gold + midnight slate dark mode, parchment light mode, serif display/prose typography, splash screen)
-- Output-first Generator UI with 2×2 category grid, primary Full Adventure CTA, context-aware Hard/Soft/Any item material selector, `Single` / `Roll 5` batch mode, session Back/Forward roll history, Copy, Save, and Share
-- Room v2 history persistence (with explicit `MIGRATION_1_2`, indexed `generatedAt`, search, category filter chips, inline campaign notes, Undo on delete, and Markdown export)
-- 57 automated unit, Room SQLite/migration, and Compose UI tests via Robolectric + GitHub Actions CI
-- Play Store readiness: adaptive + monochrome launcher icons, `targetSdk = 36` (Android 16), R8 minification/shrinking, env-var release signing, localized `strings.xml`, and [Privacy Policy](docs/PRIVACY_POLICY.md)
+- Output-first Forge UI with sword top banner, 2×2 category grid (`Item of Mystery`, `Location`, `Site`, `Creature`), primary Full Adventure CTA, context-aware Hard/Soft/Any item material selector, `Single` / `Roll 5` batch mode with multi-select, session Back/Forward roll history, `SavedStateHandle` process-death restoration, and responsive two-pane tablet/landscape layout
+- Room v2 history persistence (with explicit `MIGRATION_1_2`, indexed `generatedAt`, search, category filter chips, inline campaign notes, multi-select Delete with Undo, and bottom Share sheet for Text, Email, Google Drive, and Quick Share)
+- Settings & About sheet with Dark / Light / System theme persistence, live lore counts, and offline privacy summary
+- 68 automated unit, Room SQLite/migration, and Compose UI tests via Robolectric + GitHub Actions CI + Compose `@Preview` catalog
+- Play Store readiness: adaptive + monochrome launcher icons, `targetSdk = 36` (Android 16), R8 minification/shrinking, env-var release signing, localized `strings.xml`, [Privacy Policy](docs/PRIVACY_POLICY.md), [Play Store Listing & Release Guide](docs/PLAY_STORE_LISTING.md), and [Store Graphics](docs/store-assets/)
 
 ## Play Store Submission Checklist
 
@@ -50,5 +51,5 @@ All port and product-polish phases complete:
 4. **Enroll & Upload to Play Console:**
    - Enroll in **Play App Signing** when creating the app in Google Play Console.
    - Upload `app-release.aab` to the **Internal testing** track first.
-   - Complete Data Safety (no data collected, no data shared), Content Rating, and Store Listing assets (512×512 icon, feature graphic, phone screenshots).
+   - Complete Data Safety (no data collected, no data shared), Content Rating, and Store Listing using the ready-to-paste copy in [docs/PLAY_STORE_LISTING.md](docs/PLAY_STORE_LISTING.md) and graphics in [docs/store-assets/](docs/store-assets/).
    - Smoke-test on physical hardware and review the Play Console Pre-launch report before promoting to Production.
